@@ -148,3 +148,59 @@ All data is stored in `localStorage` as JSON arrays. Ids are strings (`crypto.ra
 | `/profile` | Profile | requiresAuth | Simo |
 | `/login`, `/register` | Auth | – | Tony |
 | `/admin/...` | Admin portal | requiresAdmin | Mathurin |
+
+## Current seed data
+
+### Packages
+
+- `pkg_001`: Lisbon, Portugal; `city`; 5 days; EUR 690/adult.
+- `pkg_002`: Bali, Indonesia; `beach`; 8 days; EUR 1290/adult.
+- `pkg_003`: Chamonix, France; `mountain`; 6 days; EUR 890/adult.
+- `pkg_004`: Marrakech, Morocco; `adventure`; 7 days; EUR 990/adult.
+- `pkg_005`: Kyoto, Japan; `culture`; 9 days; EUR 1890/adult.
+- `pkg_006`: Paris, France; `culture`; 4 days; EUR 790/adult.
+- `pkg_007`: Phuket, Thailand; `beach`; 7 days; EUR 1190/adult.
+- `pkg_008`: Interlaken, Switzerland; `mountain`; 6 days; EUR 1490/adult.
+- `pkg_009`: Cappadocia, Turkey; `adventure`; 5 days; EUR 950/adult.
+
+All packages are active. `pkg_001`, `pkg_002` and `pkg_003` are featured.
+Each package has `childDiscount: 0.3` and these options:
+
+- `opt_insurance`: Travel insurance; EUR 35/person.
+- `opt_transfer`: Airport transfer; EUR 50/booking.
+
+For package index `i` starting at 0, departures are 45 + 3i days after seed creation
+(20 seats) and 75 + 3i days after seed creation (16 seats).
+Lisbon also has a departure 20 days before seed creation (20 seats).
+
+### Users
+
+- `usr_001`: Demo Admin; `admin`; `admin@travelagency.demo`; demo password `Admin123!`; active; wishlist `[]`.
+- `usr_002`: Alice Martin; `customer`; `alice@example.com`; demo password `Travel123!`; active; wishlist `["pkg_003"]`.
+
+Stored passwords are precomputed PBKDF2-SHA-256 hashes.
+
+### Bookings
+
+- `bkg_001`: user `usr_002`; package `pkg_001`; `completed`; departure 20 days before seed creation; created 40 days before seed creation.
+- `bkg_002`: user `usr_002`; package `pkg_001`; `confirmed`; departure 45 days after seed creation; created at seed creation.
+
+Both bookings contain:
+
+- Travelers: 2 adults, 1 child; Alice Martin, Bob Martin, Leo Martin.
+- Options: `["opt_insurance"]`; promo code: `null`.
+- Price: `{ base: 1863, options: 105, discount: 0, total: 1968 }` EUR.
+- Simulated payment: `card`, last4 `4242`; paid at booking creation.
+- Refund: `null`; cancelledAt: `null`.
+- Reference: `TA-<booking creation year>-0001` for `bkg_001`, `TA-<booking creation year>-0002` for `bkg_002`.
+
+### Reviews
+
+- `rev_001`: user `usr_002`; package `pkg_001`; booking `bkg_001`; rating 4/5; comment "Great trip, especially the local food tour!"; created 14 days before seed creation.
+
+### Promo codes
+
+- `WINTER10`: `percent`; value 10; minimum EUR 500; expires 120 days after seed creation; active.
+- `WELCOME50`: `fixed`; value EUR 50; minimum EUR 800; expires 180 days after seed creation; active.
+- `SUMMER15`: `percent`; value 15; minimum EUR 1000; expires 240 days after seed creation; active.
+- `GROUP100`: `fixed`; value EUR 100; minimum EUR 2000; expires 180 days after seed creation; active.
