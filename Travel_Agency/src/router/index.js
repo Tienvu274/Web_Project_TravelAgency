@@ -1,0 +1,76 @@
+import { createRouter, createWebHistory } from 'vue-router'
+import { useAuthStore } from '../stores/auth.js'
+
+const placeholder = () => import('../views/PlaceholderView.vue')
+
+export const routes = [
+  { path: '/', name: 'home', component: placeholder, meta: { title: 'Home' } },
+  { path: '/packages', name: 'packages', component: placeholder, meta: { title: 'Packages' } },
+  {
+    path: '/packages/:id',
+    name: 'package-detail',
+    component: placeholder,
+    meta: { title: 'Package details' },
+  },
+  { path: '/login', name: 'login', component: placeholder, meta: { title: 'Login' } },
+  { path: '/register', name: 'register', component: placeholder, meta: { title: 'Register' } },
+  {
+    path: '/book/:packageId',
+    name: 'book',
+    component: placeholder,
+    meta: { title: 'Book a trip', requiresAuth: true },
+  },
+  {
+    path: '/booking/:id/confirmation',
+    name: 'booking-confirmation',
+    component: placeholder,
+    meta: { title: 'Booking confirmation', requiresAuth: true },
+  },
+  {
+    path: '/my-bookings',
+    name: 'my-bookings',
+    component: placeholder,
+    meta: { title: 'My bookings', requiresAuth: true },
+  },
+  {
+    path: '/my-bookings/:id',
+    name: 'booking-detail',
+    component: placeholder,
+    meta: { title: 'Booking details', requiresAuth: true },
+  },
+  {
+    path: '/profile',
+    name: 'profile',
+    component: placeholder,
+    meta: { title: 'Profile', requiresAuth: true },
+  },
+  ...[
+    ['/admin', 'admin', 'Admin'],
+    ['/admin/packages', 'admin-packages', 'Manage packages'],
+    ['/admin/bookings', 'admin-bookings', 'Manage bookings'],
+    ['/admin/users', 'admin-users', 'Manage users'],
+  ].map(([path, name, title]) => ({
+    path,
+    name,
+    component: placeholder,
+    meta: { title, requiresAuth: true, requiresAdmin: true },
+  })),
+  {
+    path: '/:pathMatch(.*)*',
+    name: 'not-found',
+    component: placeholder,
+    meta: { title: 'Page not found' },
+  },
+]
+
+export function createAppRouter(history = createWebHistory(import.meta.env.BASE_URL)) {
+  const router = createRouter({ history, routes, scrollBehavior: () => ({ top: 0 }) })
+  router.beforeEach((to) => {
+    const auth = useAuthStore()
+    if ((to.meta.requiresAuth || to.meta.requiresAdmin) && !auth.isAuthenticated) {
+      return { name: 'login', query: { redirect: to.fullPath } }
+    }
+    if (to.meta.requiresAdmin && !auth.isAdmin) return { name: 'home' }
+  })
+  return router
+}

@@ -1,34 +1,35 @@
-import { computed, reactive, ref } from 'vue'
+import { computed, ref } from 'vue'
+import { defineStore } from 'pinia'
 import { load, save, remove, STORAGE_KEYS } from '../services/storage.js'
-import { collection } from './data.js'
+import { useUserStore } from './users.js'
 
-let store
-export function useAuthStore() {
-  if (store) return store
-  const users = collection('users')
+export const useAuthStore = defineStore('auth', () => {
+  const users = useUserStore()
   const session = ref(load(STORAGE_KEYS.session))
   const currentUser = computed(() => {
-    const user = users.items.value.find(item => item.id === session.value?.userId && item.active)
+    const user = users.users.find((item) => item.id === session.value?.userId && item.active)
     if (!user) return null
-    const { password, ...profile } = user
+    const profile = { ...user }
+    delete profile.password
     return profile
   })
-  store = reactive({
-    currentUser,
-    isAdmin: computed(() => currentUser.value?.role === 'admin'),
-    isAuthenticated: computed(() => !!currentUser.value),
-    setSession(userId) {
-      if (!users.items.value.some(user => user.id === userId && user.active)) throw new Error('Active user not found')
-      save(STORAGE_KEYS.session, { userId })
-      session.value = { userId }
-    },
-    async login() {
-      throw new Error('Login is not implemented yet')
-    },
-    logout() {
-      remove(STORAGE_KEYS.session)
-      session.value = null
-    },
-  })
-  return store
-}
+  const isAdmin = computed(() => currentUser.value?.role === 'admin')
+  const isAuthenticated = computed(() => !!currentUser.value)
+
+  // The future auth service calls this after verifying credentials.
+  function setSession(userId) {
+    if (!users.users.some((user) => user.id === userId && user.active))
+      throw new Error('Active user not found')
+    save(STORAGE_KEYS.session, { userId })
+    session.value = { userId }
+  }
+  async function login() {
+    // TODO (auth owner): implement credential verification.
+    throw new Error('Login is not implemented yet')
+  }
+  function logout() {
+    remove(STORAGE_KEYS.session)
+    session.value = null
+  }
+  return { session, currentUser, isAdmin, isAuthenticated, setSession, login, logout }
+})
