@@ -171,36 +171,83 @@ Each package has `childDiscount: 0.3` and these options:
 
 For package index `i` starting at 0, departures are 45 + 3i days after seed creation
 (20 seats) and 75 + 3i days after seed creation (16 seats).
-Lisbon also has a departure 20 days before seed creation (20 seats).
+Additional historical departures (20 seats each): Lisbon at -20 days, Bali at -32 days,
+Chamonix at -25 days, Marrakech at -22 days and Kyoto at -30 days relative to seed creation.
 
 ### Users
 
 - `usr_001`: Demo Admin; `admin`; `admin@travelagency.demo`; demo password `Admin123!`; active; wishlist `[]`.
 - `usr_002`: Alice Martin; `customer`; `alice@example.com`; demo password `Travel123!`; active; wishlist `["pkg_003"]`.
+- `usr_003`: Emma Laurent; `customer`; `emma@example.com`; demo password `Travel123!`; active; wishlist `["pkg_002", "pkg_006"]`.
+- `usr_004`: Lucas Bernard; `customer`; `lucas@example.com`; demo password `Travel123!`; active; wishlist `["pkg_003"]`.
+- `usr_005`: Sofia Rossi; `customer`; `sofia@example.com`; demo password `Travel123!`; active; wishlist `["pkg_004", "pkg_009"]`.
+- `usr_006`: Noah Dubois; `customer`; `noah@example.com`; demo password `Travel123!`; active; wishlist `["pkg_005"]`.
+- `usr_007`: Mia Nguyen; `customer`; `mia@example.com`; demo password `Travel123!`; inactive; wishlist `["pkg_007"]`.
 
-Stored passwords are precomputed PBKDF2-SHA-256 hashes.
+
 
 ### Bookings
 
-- `bkg_001`: user `usr_002`; package `pkg_001`; `completed`; departure 20 days before seed creation; created 40 days before seed creation.
-- `bkg_002`: user `usr_002`; package `pkg_001`; `confirmed`; departure 45 days after seed creation; created at seed creation.
+Dates below are relative to seed creation. All payments are simulated card payments,
+last4 `4242`, paid at booking creation. References use
+`TA-<booking creation year>-<four-digit booking sequence>`.
 
-Both bookings contain:
+- `bkg_001`: `usr_002` / `pkg_001`; `completed`; departure -20 days; created -40 days.
+  Travelers: Alice Martin, Bob Martin, Leo Martin (2 adults, 1 child).
+  Options: `["opt_insurance"]`; promo: `null`.
+  Price EUR: `{ base: 1863, options: 105, discount: 0, total: 1968 }`.
+- `bkg_002`: `usr_002` / `pkg_001`; `confirmed`; departure +45 days; created at seed creation.
+  Travelers: Alice Martin, Bob Martin, Leo Martin (2 adults, 1 child).
+  Options: `["opt_insurance"]`; promo: `null`.
+  Price EUR: `{ base: 1863, options: 105, discount: 0, total: 1968 }`.
+- `bkg_003`: `usr_003` / `pkg_002`; `completed`; departure -32 days; created -60 days.
+  Travelers: Emma Laurent, Paul Laurent (2 adults).
+  Options: `["opt_insurance", "opt_transfer"]`; promo: `WINTER10`.
+  Price EUR: `{ base: 2580, options: 120, discount: 270, total: 2430 }`.
+- `bkg_004`: `usr_004` / `pkg_003`; `completed`; departure -25 days; created -50 days.
+  Travelers: Lucas Bernard, Hugo Bernard (1 adult, 1 child).
+  Options: `["opt_insurance"]`; promo: `WELCOME50`.
+  Price EUR: `{ base: 1513, options: 70, discount: 50, total: 1533 }`.
+- `bkg_005`: `usr_005` / `pkg_004`; `completed`; departure -22 days; created -50 days.
+  Travelers: Sofia Rossi, Marco Rossi, Luca Rossi (2 adults, 1 child).
+  Options: `["opt_transfer"]`; promo: `GROUP100`.
+  Price EUR: `{ base: 2673, options: 50, discount: 100, total: 2623 }`.
+- `bkg_006`: `usr_006` / `pkg_005`; `completed`; departure -30 days; created -65 days.
+  Travelers: Noah Dubois (1 adult).
+  Options: `["opt_insurance"]`; promo: `SUMMER15`.
+  Price EUR: `{ base: 1890, options: 35, discount: 288.75, total: 1636.25 }`.
+- `bkg_007`: `usr_007` / `pkg_007`; `cancelled`; departure +63 days; created -5 days;
+  cancelled -2 days.
+  Travelers: Mia Nguyen, An Nguyen (2 adults).
+  Options: `["opt_transfer"]`; promo: `null`.
+  Price EUR: `{ base: 2380, options: 50, discount: 0, total: 2430 }`.
+  Refund: EUR 2430, rate 1, dated at cancellation.
 
-- Travelers: 2 adults, 1 child; Alice Martin, Bob Martin, Leo Martin.
-- Options: `["opt_insurance"]`; promo code: `null`.
-- Price: `{ base: 1863, options: 105, discount: 0, total: 1968 }` EUR.
-- Simulated payment: `card`, last4 `4242`; paid at booking creation.
-- Refund: `null`; cancelledAt: `null`.
-- Reference: `TA-<booking creation year>-0001` for `bkg_001`, `TA-<booking creation year>-0002` for `bkg_002`.
+Bookings `bkg_001` through `bkg_006` have `refund: null` and `cancelledAt: null`.
 
 ### Reviews
 
-- `rev_001`: user `usr_002`; package `pkg_001`; booking `bkg_001`; rating 4/5; comment "Great trip, especially the local food tour!"; created 14 days before seed creation.
+- `rev_001`: `usr_002` / `pkg_001` / `bkg_001`; 4/5; created -14 days;
+  "Great trip, especially the local food tour!".
+- `rev_002`: `usr_003` / `pkg_002` / `bkg_003`; 5/5; created -23 days;
+  "Beautiful beaches and a well-organized itinerary.".
+- `rev_003`: `usr_004` / `pkg_003` / `bkg_004`; 4/5; created -18 days;
+  "Great mountain views and helpful local guides.".
+- `rev_004`: `usr_005` / `pkg_004` / `bkg_005`; 5/5; created -14 days;
+  "The desert excursion was the highlight of our trip.".
+- `rev_005`: `usr_006` / `pkg_005` / `bkg_006`; 4/5; created -20 days;
+  "A memorable cultural trip with excellent temple visits.".
 
 ### Promo codes
 
-- `WINTER10`: `percent`; value 10; minimum EUR 500; expires 120 days after seed creation; active.
-- `WELCOME50`: `fixed`; value EUR 50; minimum EUR 800; expires 180 days after seed creation; active.
-- `SUMMER15`: `percent`; value 15; minimum EUR 1000; expires 240 days after seed creation; active.
-- `GROUP100`: `fixed`; value EUR 100; minimum EUR 2000; expires 180 days after seed creation; active.
+Expiry dates below are relative to seed creation.
+
+- `WINTER10`: `percent`; value 10; minimum EUR 500; expires +120 days; active.
+- `WELCOME50`: `fixed`; value EUR 50; minimum EUR 800; expires +180 days; active.
+- `SUMMER15`: `percent`; value 15; minimum EUR 1000; expires +240 days; active.
+- `GROUP100`: `fixed`; value EUR 100; minimum EUR 2000; expires +180 days; active.
+- `EARLYBIRD5`: `percent`; value 5; minimum EUR 300; expires +90 days; active.
+- `FAMILY80`: `fixed`; value EUR 80; minimum EUR 1200; expires +150 days; active.
+- `CITY20`: `fixed`; value EUR 20; minimum EUR 400; expires +60 days; active.
+- `EXPIRED10`: `percent`; value 10; minimum EUR 500; expired -1 day; active flag true.
+- `PAUSED25`: `percent`; value 25; minimum EUR 1000; expires +90 days; inactive.

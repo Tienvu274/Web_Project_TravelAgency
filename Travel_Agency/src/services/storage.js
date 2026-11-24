@@ -1,6 +1,10 @@
 export const STORAGE_KEYS = Object.freeze({
-  packages: 'ta_packages', bookings: 'ta_bookings', users: 'ta_users',
-  reviews: 'ta_reviews', promos: 'ta_promos', session: 'ta_session',
+  packages: 'ta_packages',
+  bookings: 'ta_bookings',
+  users: 'ta_users',
+  reviews: 'ta_reviews',
+  promos: 'ta_promos',
+  session: 'ta_session',
 })
 
 function checkKey(key) {
@@ -12,10 +16,15 @@ export function load(key) {
   const raw = globalThis.localStorage.getItem(key)
   if (raw === null) return null
   let data
-  try { data = JSON.parse(raw) } catch { throw new Error(`Invalid JSON in ${key}`) }
-  const valid = key === STORAGE_KEYS.session
-    ? data && typeof data.userId === 'string' && data.userId.length > 0
-    : Array.isArray(data)
+  try {
+    data = JSON.parse(raw)
+  } catch {
+    throw new Error(`Invalid JSON in ${key}`)
+  }
+  const valid =
+    key === STORAGE_KEYS.session
+      ? data && typeof data.userId === 'string' && data.userId.length > 0
+      : Array.isArray(data)
   if (!valid) throw new Error(`Invalid data in ${key}`)
   return data
 }

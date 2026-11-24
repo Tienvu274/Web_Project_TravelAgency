@@ -1,16 +1,13 @@
-import { reactive } from 'vue'
+import { defineStore } from 'pinia'
 import { collection, id, timestamp } from './data.js'
 
-let store
-export function useReviewStore() {
-  if (store) return store
+export const useReviewStore = defineStore('reviews', () => {
   const data = collection('reviews')
-  store = reactive({
+  return {
     reviews: data.items,
     getById: data.getById,
-    forPackage: packageId => data.items.value.filter(review => review.packageId === packageId),
-    create: input => data.create({ ...input, id: id('rev'), createdAt: timestamp() }),
+    forPackage: (packageId) => data.items.value.filter((review) => review.packageId === packageId),
+    create: (input) => data.create({ ...input, id: id('rev'), createdAt: timestamp() }),
     update: data.update,
-  })
-  return store
-}
+  }
+})

@@ -1,19 +1,23 @@
-import { computed, reactive } from 'vue'
+import { computed } from 'vue'
+import { defineStore } from 'pinia'
 import { collection, id, timestamp } from './data.js'
 
-let store
-export function usePackageStore() {
-  if (store) return store
+export const usePackageStore = defineStore('packages', () => {
   const data = collection('packages')
-  store = reactive({
+  return {
     packages: data.items,
-    activePackages: computed(() => data.items.value.filter(pkg => pkg.active)),
+    activePackages: computed(() => data.items.value.filter((pkg) => pkg.active)),
     getById: data.getById,
     create(input) {
-      return data.create({ ...input, id: id('pkg'), createdAt: timestamp(), active: input.active ?? true, featured: input.featured ?? false })
+      return data.create({
+        ...input,
+        id: id('pkg'),
+        createdAt: timestamp(),
+        active: input.active ?? true,
+        featured: input.featured ?? false,
+      })
     },
     update: data.update,
-    remove: packageId => data.update(packageId, { active: false }),
-  })
-  return store
-}
+    remove: (packageId) => data.update(packageId, { active: false }),
+  }
+})
