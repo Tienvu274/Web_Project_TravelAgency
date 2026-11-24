@@ -1,35 +1,7 @@
 @import './base.css';
-
-#app {
-  max-width: 1280px;
-  margin: 0 auto;
-  padding: 2rem;
-  font-weight: normal;
-}
-
-a,
-.green {
-  text-decoration: none;
-  color: hsla(160, 100%, 37%, 1);
-  transition: 0.4s;
-  padding: 3px;
-}
-
-@media (hover: hover) {
-  a:hover {
-    background-color: hsla(160, 100%, 37%, 0.2);
-  }
-}
-
-@media (min-width: 1024px) {
-  body {
-    display: flex;
-    place-items: center;
-  }
-
-  #app {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    padding: 0 2rem;
-  }
-}
+#app { min-height: 100vh; width: 100%; }
+.page-container { width: min(1180px, calc(100% - 32px)); margin: 0 auto; padding: 28px 0; }
+.ui-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 20px; }
+.ui-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.ui-muted { color: var(--muted); }
+@media (max-width: 600px) { .page-container { width: calc(100% - 24px); padding: 18px 0; } }
