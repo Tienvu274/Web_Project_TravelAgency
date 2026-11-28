@@ -12,8 +12,18 @@ export const routes = [
     component: placeholder,
     meta: { title: 'Package details' },
   },
-  { path: '/login', name: 'login', component: placeholder, meta: { title: 'Login' } },
-  { path: '/register', name: 'register', component: placeholder, meta: { title: 'Register' } },
+  {
+    path: '/login',
+    name: 'login',
+    component: () => import('../views/LoginView.vue'),
+    meta: { title: 'Login', guestOnly: true },
+  },
+  {
+    path: '/register',
+    name: 'register',
+    component: () => import('../views/RegisterView.vue'),
+    meta: { title: 'Register', guestOnly: true },
+  },
   {
     path: '/book/:packageId',
     name: 'book',
@@ -58,15 +68,25 @@ export const routes = [
   {
     path: '/:pathMatch(.*)*',
     name: 'not-found',
-    component: placeholder,
+    component: () => import('../views/NotFoundView.vue'),
     meta: { title: 'Page not found' },
   },
 ]
+
+export function getRedirectPath(value) {
+  return typeof value === 'string' &&
+    value.startsWith('/') &&
+    !value.startsWith('//') &&
+    !value.includes('\\')
+    ? value
+    : '/'
+}
 
 export function createAppRouter(history = createWebHistory(import.meta.env.BASE_URL)) {
   const router = createRouter({ history, routes, scrollBehavior: () => ({ top: 0 }) })
   router.beforeEach((to) => {
     const auth = useAuthStore()
+    if (to.meta.guestOnly && auth.isAuthenticated) return { name: 'home' }
     if ((to.meta.requiresAuth || to.meta.requiresAdmin) && !auth.isAuthenticated) {
       return { name: 'login', query: { redirect: to.fullPath } }
     }
