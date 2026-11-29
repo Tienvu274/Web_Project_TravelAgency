@@ -78,7 +78,12 @@ export const routes = [
         'Edit package',
         () => import('../views/admin/AdminPackageFormView.vue'),
       ],
-      ['bookings', 'admin-bookings', 'Manage bookings', placeholder],
+      [
+        'bookings',
+        'admin-bookings',
+        'Manage bookings',
+        () => import('../views/admin/AdminBookingsView.vue'),
+      ],
       ['users', 'admin-users', 'Manage users', placeholder],
     ].map(([path, name, title, component]) => ({
       path,
