@@ -1,10 +1,19 @@
 <script setup>
+import { useRoute } from 'vue-router'
+
+const route = useRoute()
+// Sections are matched by path prefix so that sub-pages (e.g. /admin/packages/:id/edit)
+// keep their section highlighted.
 const links = [
-  { to: { name: 'admin' }, label: 'Dashboard', exact: true },
-  { to: { name: 'admin-packages' }, label: 'Packages' },
-  { to: { name: 'admin-bookings' }, label: 'Bookings' },
-  { to: { name: 'admin-users' }, label: 'Users' },
+  { to: { name: 'admin' }, label: 'Dashboard', prefix: null },
+  { to: { name: 'admin-packages' }, label: 'Packages', prefix: '/admin/packages' },
+  { to: { name: 'admin-bookings' }, label: 'Bookings', prefix: '/admin/bookings' },
+  { to: { name: 'admin-users' }, label: 'Users', prefix: '/admin/users' },
 ]
+const isActive = (link) =>
+  link.prefix
+    ? route.path === link.prefix || route.path.startsWith(`${link.prefix}/`)
+    : route.name === 'admin'
 </script>
 
 <template>
@@ -16,8 +25,8 @@ const links = [
           v-for="link in links"
           :key="link.label"
           :to="link.to"
-          :active-class="link.exact ? '' : 'is-active'"
-          exact-active-class="is-active"
+          :class="{ 'is-active': isActive(link) }"
+          :aria-current="isActive(link) ? 'page' : undefined"
         >
           {{ link.label }}
         </RouterLink>
