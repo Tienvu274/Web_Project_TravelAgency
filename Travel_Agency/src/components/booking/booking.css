@@ -1,0 +1,9 @@
+.step h2 { font-size: 20px; margin: 0 0 16px; }
+.field { border: 0; padding: 0; margin: 0 0 18px; display: flex; flex-direction: column; gap: 6px; }
+.field legend, .field > label { font-weight: 600; margin-bottom: 6px; }
+.field small { font-weight: 400; color: #6b7280; }
+input[type='text'], input[type='number'] { padding: 9px 10px; border: 1px solid #d1d5db;
+  border-radius: 8px; font-size: 15px; }
+input.invalid { border-color: #dc2626; }
+.error { color: #dc2626; font-size: 13px; margin: 2px 0 0; }
+.success { color: #15803d; font-size: 13px; margin: 2px 0 0; }
