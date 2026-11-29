@@ -9,17 +9,27 @@ export function seatsLeft(pkg, date, bookings = []) {
   if (!dep) return 0
   const taken = bookings
     .filter((b) => b.packageId === pkg.id && b.departureDate === date && b.status !== 'cancelled')
-    .reduce((s, b) => s + b.travelers.adults + b.travelers.children, 0)
+    .reduce(
+      (s, b) => s + (Number(b.travelers?.adults) || 0) + (Number(b.travelers?.children) || 0),
+      0,
+    )
   return Math.max(0, dep.seats - taken)
 }
 
 /** Step 1: departure date + number of travelers. */
-export function validateTravelers({ date, adults, children }, pkg, bookings = [], today = new Date()) {
+export function validateTravelers(
+  { date, adults, children },
+  pkg,
+  bookings = [],
+  today = new Date(),
+) {
   const errors = {}
   const a = Number(adults)
   const c = Number(children)
 
   if (!date) errors.date = 'Choose a departure date.'
+  else if (!pkg?.departures?.some((departure) => departure.date === date))
+    errors.date = 'Choose an available departure date.'
   else if (toDay(date) <= toDay(today)) errors.date = 'The departure date must be in the future.'
 
   if (!Number.isInteger(a) || a < 1) errors.adults = 'At least 1 adult is required.'
@@ -56,7 +66,10 @@ export function luhn(number) {
   let sum = 0
   for (let i = 0; i < digits.length; i++) {
     let d = Number(digits[digits.length - 1 - i])
-    if (i % 2 === 1) { d *= 2; if (d > 9) d -= 9 }
+    if (i % 2 === 1) {
+      d *= 2
+      if (d > 9) d -= 9
+    }
     sum += d
   }
   return digits.length >= 13 && sum % 10 === 0

@@ -47,11 +47,14 @@ export function computePrice(pkg, travelers, optionIds = [], promo = null) {
  * @returns {{ ok:boolean, promo:object|null, error:string|null }}
  */
 export function validatePromo(code, total, promos = [], today = new Date()) {
-  const wanted = String(code || '').trim().toUpperCase()
+  const wanted = String(code || '')
+    .trim()
+    .toUpperCase()
   if (!wanted) return { ok: false, promo: null, error: 'Please enter a promo code.' }
 
   const promo = promos.find((p) => p.code.toUpperCase() === wanted)
-  if (!promo || promo.active === false) return { ok: false, promo: null, error: 'Unknown promo code.' }
+  if (!promo || promo.active === false)
+    return { ok: false, promo: null, error: 'Unknown promo code.' }
 
   const day = toDay(today)
   if (promo.validUntil && toDay(promo.validUntil) < day)
@@ -78,6 +81,10 @@ export function refundFor(booking, pkg, today = new Date()) {
 
 // ---------- date helpers ----------
 export function toDay(d) {
+  if (typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d)) {
+    const [year, month, day] = d.split('-').map(Number)
+    return Date.UTC(year, month - 1, day)
+  }
   const date = d instanceof Date ? d : new Date(d)
   return Date.UTC(date.getFullYear(), date.getMonth(), date.getDate())
 }

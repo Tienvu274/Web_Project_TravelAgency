@@ -27,7 +27,8 @@ export const routes = [
   {
     path: '/book/:packageId',
     name: 'book',
-    component: placeholder,
+    component: () => import('../views/BookingView.vue'),
+    props: true,
     meta: { title: 'Book a trip', requiresAuth: true },
   },
   {

@@ -22,7 +22,9 @@
     <fieldset class="field">
       <legend>Travelers</legend>
       <div v-for="(name, i) in names" :key="i" class="traveler">
-        <label :for="'trav' + i">{{ i < adults ? 'Adult' : 'Child' }} {{ i < adults ? i + 1 : i - adults + 1 }}</label>
+        <label :for="'trav' + i"
+          >{{ i < adults ? 'Adult' : 'Child' }} {{ i < adults ? i + 1 : i - adults + 1 }}</label
+        >
         <input
           :id="'trav' + i"
           type="text"
@@ -38,9 +40,16 @@
     <div class="field">
       <label for="promo">Promo code <small>(optional)</small></label>
       <div class="promo">
-        <input id="promo" type="text" v-model.trim="code" placeholder="e.g. WINTER10"
-               @keyup.enter="$emit('apply-promo', code)" />
-        <button type="button" class="btn-secondary" @click="$emit('apply-promo', code)">Apply</button>
+        <input
+          id="promo"
+          v-model.trim="code"
+          type="text"
+          placeholder="e.g. WINTER10"
+          @keyup.enter="$emit('apply-promo', code)"
+        />
+        <button type="button" class="btn-secondary" @click="$emit('apply-promo', code)">
+          Apply
+        </button>
         <button v-if="promo" type="button" class="link" @click="removePromo">Remove</button>
       </div>
       <p v-if="promoError" class="error">{{ promoError }}</p>
@@ -88,16 +97,59 @@ export default {
 
 <style scoped>
 @import './booking.css';
-.option { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid #e5e7eb;
-  border-radius: 10px; margin-bottom: 8px; cursor: pointer; }
-.opt-label { flex: 1; }
-.opt-price { color: #374151; font-size: 14px; }
-.traveler { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
-.traveler label { font-size: 14px; color: #374151; }
-.promo { display: flex; gap: 8px; flex-wrap: wrap; }
-.promo input { flex: 1; min-width: 160px; text-transform: uppercase; }
-.btn-secondary { padding: 9px 14px; border-radius: 8px; border: 1px solid #2563eb; color: #2563eb;
-  background: #fff; cursor: pointer; }
-.link { background: none; border: 0; color: #6b7280; text-decoration: underline; cursor: pointer; }
-.muted { color: #6b7280; }
+.option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  margin-bottom: 8px;
+  cursor: pointer;
+}
+.opt-label {
+  flex: 1;
+}
+.opt-price {
+  color: var(--text);
+  font-size: 14px;
+}
+.traveler {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 10px;
+}
+.traveler label {
+  font-size: 14px;
+  color: var(--text);
+}
+.promo {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.promo input {
+  flex: 1;
+  min-width: 160px;
+  text-transform: uppercase;
+}
+.btn-secondary {
+  padding: 9px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--primary);
+  color: var(--primary);
+  background: var(--surface);
+  cursor: pointer;
+}
+.link {
+  background: none;
+  border: 0;
+  color: var(--muted);
+  text-decoration: underline;
+  cursor: pointer;
+}
+.muted {
+  color: var(--muted);
+}
 </style>

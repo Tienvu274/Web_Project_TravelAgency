@@ -2,7 +2,9 @@
   <aside class="summary">
     <h3>{{ pkg.title }}</h3>
     <p class="muted">{{ pkg.destination }}, {{ pkg.country }} · {{ pkg.durationDays }} days</p>
-    <p v-if="date" class="muted">Departure: {{ new Date(date).toLocaleDateString('en-GB') }}</p>
+    <p v-if="date" class="muted">
+      Departure: {{ new Date(date + 'T00:00:00').toLocaleDateString('en-GB') }}
+    </p>
 
     <dl>
       <dt>{{ adults }} adult(s) × {{ euro(pkg.pricePerAdult) }}</dt>
@@ -20,7 +22,9 @@
         <dd class="discount">− {{ euro(price.discount) }}</dd>
       </template>
     </dl>
-    <p class="total"><span>Total</span><strong>{{ euro(price.total) }}</strong></p>
+    <p class="total">
+      <span>Total</span><strong>{{ euro(price.total) }}</strong>
+    </p>
     <slot />
   </aside>
 </template>
@@ -48,14 +52,45 @@ export default {
 </script>
 
 <style scoped>
-.summary { border: 1px solid #e5e7eb; border-radius: 12px; padding: 18px; background: #fafbfc;
-  position: sticky; top: 16px; }
-h3 { margin: 0 0 4px; }
-.muted { color: #6b7280; margin: 2px 0; font-size: 14px; }
-dl { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; margin: 16px 0; font-size: 14px; }
-dt { color: #374151; }
-dd { margin: 0; text-align: right; }
-.discount { color: #15803d; }
-.total { display: flex; justify-content: space-between; border-top: 1px solid #e5e7eb;
-  padding-top: 12px; font-size: 18px; margin: 0 0 12px; }
+.summary {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px;
+  background: var(--surface);
+  position: sticky;
+  top: 16px;
+}
+h3 {
+  margin: 0 0 4px;
+}
+.muted {
+  color: var(--muted);
+  margin: 2px 0;
+  font-size: 14px;
+}
+dl {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px 12px;
+  margin: 16px 0;
+  font-size: 14px;
+}
+dt {
+  color: var(--text);
+}
+dd {
+  margin: 0;
+  text-align: right;
+}
+.discount {
+  color: var(--ok);
+}
+.total {
+  display: flex;
+  justify-content: space-between;
+  border-top: 1px solid var(--border);
+  padding-top: 12px;
+  font-size: 18px;
+  margin: 0 0 12px;
+}
 </style>
