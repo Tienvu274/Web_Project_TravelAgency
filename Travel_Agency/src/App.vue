@@ -1,20 +1,21 @@
 <script setup>
-import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from './stores/auth.js'
+import { useNotificationStore } from './stores/notifications.js'
+import AppNotification from './components/AppNotification.vue'
 import BaseButton from './components/BaseButton.vue'
 
 const auth = useAuthStore()
+const notifications = useNotificationStore()
 const router = useRouter()
-const error = ref('')
 
 async function logout() {
-  error.value = ''
   try {
     auth.logout()
     await router.replace({ name: 'login' })
+    notifications.success('Logout successful')
   } catch (reason) {
-    error.value = reason.message
+    notifications.error(reason.message)
   }
 }
 </script>
@@ -38,7 +39,7 @@ async function logout() {
         </template>
       </nav>
     </header>
-    <p v-if="error" role="alert" class="page-container">{{ error }}</p>
+    <AppNotification />
     <RouterView />
   </div>
 </template>

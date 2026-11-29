@@ -2,31 +2,35 @@
 import { reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '../stores/auth.js'
+import { useNotificationStore } from '../stores/notifications.js'
 import { getRedirectPath } from '../router/index.js'
 import BaseInput from '../components/BaseInput.vue'
 import BaseButton from '../components/BaseButton.vue'
 import BaseCard from '../components/BaseCard.vue'
 
 const auth = useAuthStore()
+const notifications = useNotificationStore()
 const route = useRoute()
 const router = useRouter()
 const form = reactive({ firstName: '', lastName: '', email: '', password: '', confirmPassword: '' })
-const error = ref('')
 const loading = ref(false)
 
 async function submit() {
   if (loading.value) return
-  error.value = ''
   if (form.password !== form.confirmPassword) {
-    error.value = 'Passwords do not match'
+    notifications.error('Passwords do not match')
     return
   }
   loading.value = true
   try {
     await auth.register(form)
-    await router.replace(getRedirectPath(route.query.redirect))
+    await router.replace({
+      name: 'login',
+      query: route.query.redirect ? { redirect: getRedirectPath(route.query.redirect) } : {},
+    })
+    notifications.success('Account created successfully. Please login.')
   } catch (reason) {
-    error.value = reason.message
+    notifications.error(reason.message)
   } finally {
     loading.value = false
   }
@@ -37,7 +41,7 @@ async function submit() {
   <main class="page-container">
     <div class="auth-form">
       <BaseCard title="Create an account">
-        <form class="fields" @submit.prevent="submit">
+        <form class="fields" novalidate @submit.prevent="submit">
           <BaseInput
             id="register-first-name"
             v-model="form.firstName"
@@ -82,7 +86,6 @@ async function submit() {
             required
           />
           <p class="ui-muted">Use at least 8 characters for your password.</p>
-          <p v-if="error" role="alert" class="error">{{ error }}</p>
           <BaseButton type="submit" variant="primary" :disabled="loading" full>{{
             loading ? 'Creating account...' : 'Register'
           }}</BaseButton>
@@ -103,9 +106,5 @@ async function submit() {
 .fields {
   display: grid;
   gap: 16px;
-}
-.error {
-  color: var(--danger);
-  margin: 0;
 }
 </style>

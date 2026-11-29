@@ -47,9 +47,12 @@ export const useAuthStore = defineStore('auth', () => {
   }
 
   async function login(email, password) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizeEmail(email)))
+      throw new Error('Enter a valid email address')
+    if (typeof password !== 'string' || !password) throw new Error('Enter your password')
     const user = findByEmail(email)
-    if (!user || !(await verifyPassword(password, user.password)))
-      throw new Error('Invalid email or password')
+    if (!user) throw new Error('Account not found')
+    if (!(await verifyPassword(password, user.password))) throw new Error('Incorrect password')
     setSession(user.id)
     return currentUser.value
   }
@@ -80,8 +83,9 @@ export const useAuthStore = defineStore('auth', () => {
       active: true,
       wishlist: [],
     })
-    setSession(user.id)
-    return currentUser.value
+    const profile = { ...user }
+    delete profile.password
+    return profile
   }
 
   function logout() {
