@@ -54,17 +54,27 @@ export const routes = [
     component: placeholder,
     meta: { title: 'Profile', requiresAuth: true },
   },
-  ...[
-    ['/admin', 'admin', 'Admin'],
-    ['/admin/packages', 'admin-packages', 'Manage packages'],
-    ['/admin/bookings', 'admin-bookings', 'Manage bookings'],
-    ['/admin/users', 'admin-users', 'Manage users'],
-  ].map(([path, name, title]) => ({
-    path,
-    name,
-    component: placeholder,
-    meta: { title, requiresAuth: true, requiresAdmin: true },
-  })),
+  {
+    path: '/admin',
+    component: () => import('../layouts/AdminLayout.vue'),
+    meta: { requiresAuth: true, requiresAdmin: true },
+    children: [
+      ['', 'admin', 'Admin', () => import('../views/admin/AdminDashboardView.vue')],
+      [
+        'packages',
+        'admin-packages',
+        'Manage packages',
+        () => import('../views/admin/AdminPackagesView.vue'),
+      ],
+      ['bookings', 'admin-bookings', 'Manage bookings', placeholder],
+      ['users', 'admin-users', 'Manage users', placeholder],
+    ].map(([path, name, title, component]) => ({
+      path,
+      name,
+      component,
+      meta: { title, requiresAuth: true, requiresAdmin: true },
+    })),
+  },
   {
     path: '/:pathMatch(.*)*',
     name: 'not-found',
