@@ -12,12 +12,23 @@ export const routes = [
     component: placeholder,
     meta: { title: 'Package details' },
   },
-  { path: '/login', name: 'login', component: placeholder, meta: { title: 'Login' } },
-  { path: '/register', name: 'register', component: placeholder, meta: { title: 'Register' } },
+  {
+    path: '/login',
+    name: 'login',
+    component: () => import('../views/LoginView.vue'),
+    meta: { title: 'Login', guestOnly: true },
+  },
+  {
+    path: '/register',
+    name: 'register',
+    component: () => import('../views/RegisterView.vue'),
+    meta: { title: 'Register', guestOnly: true },
+  },
   {
     path: '/book/:packageId',
     name: 'book',
-    component: placeholder,
+    component: () => import('../views/BookingView.vue'),
+    props: true,
     meta: { title: 'Book a trip', requiresAuth: true },
   },
   {
@@ -44,29 +55,67 @@ export const routes = [
     component: placeholder,
     meta: { title: 'Profile', requiresAuth: true },
   },
-  ...[
-    ['/admin', 'admin', 'Admin'],
-    ['/admin/packages', 'admin-packages', 'Manage packages'],
-    ['/admin/bookings', 'admin-bookings', 'Manage bookings'],
-    ['/admin/users', 'admin-users', 'Manage users'],
-  ].map(([path, name, title]) => ({
-    path,
-    name,
-    component: placeholder,
-    meta: { title, requiresAuth: true, requiresAdmin: true },
-  })),
+  {
+    path: '/admin',
+    component: () => import('../layouts/AdminLayout.vue'),
+    meta: { requiresAuth: true, requiresAdmin: true },
+    children: [
+      ['', 'admin', 'Admin', () => import('../views/admin/AdminDashboardView.vue')],
+      [
+        'packages',
+        'admin-packages',
+        'Manage packages',
+        () => import('../views/admin/AdminPackagesView.vue'),
+      ],
+      [
+        'packages/new',
+        'admin-package-new',
+        'New package',
+        () => import('../views/admin/AdminPackageFormView.vue'),
+      ],
+      [
+        'packages/:id/edit',
+        'admin-package-edit',
+        'Edit package',
+        () => import('../views/admin/AdminPackageFormView.vue'),
+      ],
+      [
+        'bookings',
+        'admin-bookings',
+        'Manage bookings',
+        () => import('../views/admin/AdminBookingsView.vue'),
+      ],
+      ['users', 'admin-users', 'Manage users', placeholder],
+    ].map(([path, name, title, component]) => ({
+      path,
+      name,
+      component,
+      props: path.includes(':id'),
+      meta: { title, requiresAuth: true, requiresAdmin: true },
+    })),
+  },
   {
     path: '/:pathMatch(.*)*',
     name: 'not-found',
-    component: placeholder,
+    component: () => import('../views/NotFoundView.vue'),
     meta: { title: 'Page not found' },
   },
 ]
+
+export function getRedirectPath(value) {
+  return typeof value === 'string' &&
+    value.startsWith('/') &&
+    !value.startsWith('//') &&
+    !value.includes('\\')
+    ? value
+    : '/'
+}
 
 export function createAppRouter(history = createWebHistory(import.meta.env.BASE_URL)) {
   const router = createRouter({ history, routes, scrollBehavior: () => ({ top: 0 }) })
   router.beforeEach((to) => {
     const auth = useAuthStore()
+    if (to.meta.guestOnly && auth.isAuthenticated) return { name: 'home' }
     if ((to.meta.requiresAuth || to.meta.requiresAdmin) && !auth.isAuthenticated) {
       return { name: 'login', query: { redirect: to.fullPath } }
     }

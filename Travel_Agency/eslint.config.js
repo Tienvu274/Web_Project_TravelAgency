@@ -12,6 +12,9 @@ export default [
     languageOptions: { ecmaVersion: 'latest', sourceType: 'module' },
   },
   { files: ['src/**/*.{js,vue}'], languageOptions: { globals: globals.browser } },
-  { files: ['*.config.{js,mjs}'], languageOptions: { globals: globals.node } },
+  {
+    files: ['*.config.{js,mjs}', 'tests/**/*.{js,mjs}'],
+    languageOptions: { globals: globals.node },
+  },
   prettier,
 ]
