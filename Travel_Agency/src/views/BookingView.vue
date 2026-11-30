@@ -30,8 +30,8 @@
             @remove-promo="removePromo"
           />
 
-          <section v-else class="step review">
-            <h2>3. Review your booking</h2>
+          <section v-else-if="step === 2" class="step review">
+            <h2>3. Summary</h2>
             <ul>
               <li><strong>Package:</strong> {{ pkg.title }} ({{ pkg.durationDays }} days)</li>
               <li>
@@ -41,14 +41,27 @@
               <li><strong>Travelers:</strong> {{ draft.names.join(', ') }}</li>
               <li><strong>Options:</strong> {{ chosenOptions || 'none' }}</li>
               <li v-if="promo"><strong>Promo code:</strong> {{ promo.code }}</li>
+              <li><strong>Total:</strong> {{ euro(price.total) }}</li>
             </ul>
             <p class="muted">You can still go back and change anything before paying.</p>
           </section>
 
+          <StepPayment v-else v-model="card" :errors="errors" />
+
+          <p v-if="errors.payment" class="error" role="alert">{{ errors.payment }}</p>
+
           <div class="actions">
-            <button v-if="step > 0" type="button" class="btn-ghost" @click="back">Back</button>
-            <button type="submit" class="btn-primary">
-              {{ step < 2 ? 'Continue' : 'Continue to payment' }}
+            <button
+              v-if="step > 0"
+              type="button"
+              class="btn-ghost"
+              :disabled="paying"
+              @click="back"
+            >
+              Back
+            </button>
+            <button type="submit" class="btn-primary" :disabled="paying">
+              {{ submitLabel }}
             </button>
           </div>
         </form>
@@ -71,23 +84,31 @@ import BookingStepper from '../components/booking/BookingStepper.vue'
 import StepDateTravelers from '../components/booking/StepDateTravelers.vue'
 import StepOptions from '../components/booking/StepOptions.vue'
 import PriceSummary from '../components/booking/PriceSummary.vue'
-import { computePrice, validatePromo } from '../utils/pricing.js'
-import { validateTravelers, validateNames } from '../utils/validators.js'
+import StepPayment from '../components/booking/StepPayment.vue'
+import { mapStores } from 'pinia'
+import { useAuthStore } from '../stores/auth.js'
+import { useBookingStore } from '../stores/bookings.js'
+import { useNotificationStore } from '../stores/notifications.js'
+import { computePrice, formatEuro, validatePromo } from '../utils/pricing.js'
+import { validateTravelers, validateNames, validateCard } from '../utils/validators.js'
+import { buildBooking } from '../utils/bookingRecords.js'
 import {
   getPackage,
   getBookings,
   getPromos,
   saveDraft,
   loadDraft,
+  clearDraft,
 } from '../services/bookingData.js'
+
+const emptyCard = () => ({ holder: '', number: '', expiry: '', cvc: '' })
 
 export default {
   name: 'BookingView',
-  components: { BookingStepper, StepDateTravelers, StepOptions, PriceSummary },
+  components: { BookingStepper, StepDateTravelers, StepOptions, PriceSummary, StepPayment },
   props: {
     packageId: { type: String, required: true },
   },
-  emits: ['proceed'],
   data() {
     const saved = loadDraft(this.packageId)
     return {
@@ -103,10 +124,19 @@ export default {
       },
       errors: {},
       promoError: '',
-      stepLabels: ['Date & travelers', 'Options & names', 'Review'],
+      // the card stays in memory only: never in the saved draft nor in the booking
+      card: emptyCard(),
+      paying: false,
+      stepLabels: ['Date & travelers', 'Options & names', 'Summary', 'Payment'],
     }
   },
   computed: {
+    ...mapStores(useAuthStore, useBookingStore, useNotificationStore),
+    submitLabel() {
+      if (this.step < 2) return 'Continue'
+      if (this.step === 2) return 'Continue to payment'
+      return this.paying ? 'Processing payment...' : `Pay ${formatEuro(this.price.total)}`
+    },
     pkg() {
       return getPackage(this.packageId)
     },
@@ -148,6 +178,7 @@ export default {
       this.bookings = getBookings()
       this.errors = {}
       this.promoError = ''
+      this.card = emptyCard()
     },
     subtotal() {
       if (!this.draft.promoCode) return
@@ -178,7 +209,9 @@ export default {
     },
   },
   methods: {
+    euro: formatEuro,
     next() {
+      if (this.paying) return
       this.bookings = getBookings()
       this.errors = validateTravelers(this.draft, this.pkg, this.bookings)
       if (Object.keys(this.errors).length) {
@@ -192,12 +225,47 @@ export default {
           return
         }
       }
-      if (this.step === 2) return this.proceed()
+      if (this.step === 3) return this.pay()
       this.step++
     },
     back() {
       this.errors = {}
       this.step--
+    },
+    async pay() {
+      this.errors = validateCard(this.card)
+      if (Object.keys(this.errors).length) return
+      // the promo code may have expired or been disabled since it was applied
+      let promo = null
+      if (this.draft.promoCode) {
+        const check = validatePromo(this.draft.promoCode, this.subtotal, getPromos())
+        if (!check.ok) {
+          this.draft.promoCode = null
+          this.promoError = check.error
+          this.step = 1
+          return
+        }
+        promo = check.promo
+      }
+      const userId = this.authStore.currentUser?.id
+      if (!userId) {
+        this.errors = { payment: 'Your session has expired. Please log in again.' }
+        return
+      }
+      this.paying = true
+      try {
+        const booking = this.bookingsStore.create(
+          buildBooking({ pkg: this.pkg, draft: this.draft, promo, card: this.card, userId }),
+        )
+        this.card = emptyCard()
+        clearDraft(this.packageId)
+        await this.$router.replace({ name: 'booking-confirmation', params: { id: booking.id } })
+        this.notificationsStore.success(`Booking ${booking.reference} confirmed`)
+      } catch (error) {
+        this.errors = { payment: error.message || 'The payment could not be completed.' }
+      } finally {
+        this.paying = false
+      }
     },
     applyPromo(code) {
       const r = validatePromo(code, this.subtotal, getPromos())
@@ -207,13 +275,6 @@ export default {
     removePromo() {
       this.draft.promoCode = null
       this.promoError = ''
-    },
-    proceed() {
-      // Payment + creation of the booking = next task (useBookingStore().create()).
-      const payload = { packageId: this.pkg.id, ...this.draft, price: this.price }
-      this.$emit('proceed', payload)
-      if (this.$router?.hasRoute('payment'))
-        this.$router.push({ name: 'payment', params: { packageId: this.pkg.id } })
     },
   },
 }
@@ -269,6 +330,10 @@ export default {
 }
 .muted {
   color: var(--muted);
+}
+.error {
+  color: var(--danger);
+  font-size: 14px;
 }
 .not-found {
   padding: 40px;
