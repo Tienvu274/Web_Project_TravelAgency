@@ -41,13 +41,14 @@ export const routes = [
   {
     path: '/my-bookings',
     name: 'my-bookings',
-    component: placeholder,
+    component: () => import('../views/MyBookingsView.vue'),
     meta: { title: 'My bookings', requiresAuth: true },
   },
   {
     path: '/my-bookings/:id',
     name: 'booking-detail',
-    component: placeholder,
+    component: () => import('../views/BookingDetailView.vue'),
+    props: true,
     meta: { title: 'Booking details', requiresAuth: true },
   },
   {
