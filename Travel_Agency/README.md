@@ -36,3 +36,11 @@ npm run dev
 ```sh
 npm run build
 ```
+
+### Run the Tests
+
+```sh
+npm test            # node:test integration tests + Vitest unit tests
+npm run test:unit   # Vitest unit tests only (tests/unit/*.spec.js)
+npm run test:watch  # Vitest in watch mode
+```

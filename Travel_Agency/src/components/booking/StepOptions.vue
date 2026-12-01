@@ -53,13 +53,15 @@
         <button v-if="promo" type="button" class="link" @click="removePromo">Remove</button>
       </div>
       <p v-if="promoError" class="error">{{ promoError }}</p>
-      <p v-else-if="promo" class="success">Code {{ promo.code }} applied.</p>
+      <p v-else-if="promo" class="success">
+        Code {{ promo.code }} applied ({{ promoLabel(promo) }}).
+      </p>
     </div>
   </section>
 </template>
 
 <script>
-import { formatEuro } from '../../utils/pricing.js'
+import { formatEuro, promoLabel } from '../../utils/pricing.js'
 
 export default {
   name: 'StepOptions',
@@ -78,6 +80,7 @@ export default {
   },
   methods: {
     euro: formatEuro,
+    promoLabel,
     toggle(id, checked) {
       const next = checked ? [...this.optionIds, id] : this.optionIds.filter((o) => o !== id)
       this.$emit('update:optionIds', next)

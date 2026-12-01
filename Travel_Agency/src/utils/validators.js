@@ -60,6 +60,37 @@ export function validateEmail(email) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(email || '').trim())
 }
 
+/** Optional phone number: digits, spaces, "+", "-", ".", "()" with at least 6 digits. */
+export function validatePhone(phone) {
+  const value = String(phone ?? '').trim()
+  if (!value) return true
+  return /^\+?[\d\s().-]{6,20}$/.test(value) && value.replace(/\D/g, '').length >= 6
+}
+
+/** Profile form (T27): { firstName, lastName, email, phone }. */
+export function validateProfile({ firstName, lastName, email, phone }) {
+  const errors = {}
+  const clean = (value) => String(value ?? '').trim()
+  if (!clean(firstName) || clean(firstName).length > 100)
+    errors.firstName = 'Enter your first name (100 characters max).'
+  if (!clean(lastName) || clean(lastName).length > 100)
+    errors.lastName = 'Enter your last name (100 characters max).'
+  if (!validateEmail(email) || clean(email).length > 254)
+    errors.email = 'Enter a valid email address.'
+  if (!validatePhone(phone)) errors.phone = 'Invalid phone number.'
+  return errors
+}
+
+/** Password change form (T27): { current, next, confirm }. */
+export function validatePasswordChange({ current, next, confirm }) {
+  const errors = {}
+  if (!current) errors.current = 'Enter your current password.'
+  if (typeof next !== 'string' || next.length < 8) errors.next = 'At least 8 characters.'
+  else if (next === current) errors.next = 'Choose a password different from the current one.'
+  if (confirm !== next) errors.confirm = 'Passwords do not match.'
+  return errors
+}
+
 /** Luhn check (simulated payment, the card number is never stored). */
 export function luhn(number) {
   const digits = String(number).replace(/\D/g, '')
@@ -79,12 +110,14 @@ export function luhn(number) {
 export function validateCard({ holder, number, expiry, cvc }, today = new Date()) {
   const errors = {}
   if (!holder || String(holder).trim().length < 3) errors.holder = 'Card holder name is required.'
-  if (!luhn(number)) errors.number = 'Invalid card number.'
+  const digits = String(number || '').replace(/[\s-]/g, '')
+  if (!/^\d{13,19}$/.test(digits) || !luhn(digits)) errors.number = 'Invalid card number.'
   const m = /^(0[1-9]|1[0-2])\/(\d{2})$/.exec(String(expiry || '').trim())
   if (!m) errors.expiry = 'Use the MM/YY format.'
   else {
-    const end = new Date(2000 + Number(m[2]), Number(m[1]), 0) // last day of the month
-    if (end < today) errors.expiry = 'This card has expired.'
+    // a card is valid until the end of its expiry month
+    const firstDayAfter = new Date(2000 + Number(m[2]), Number(m[1]), 1)
+    if (firstDayAfter <= new Date(today)) errors.expiry = 'This card has expired.'
   }
   if (!/^\d{3,4}$/.test(String(cvc || ''))) errors.cvc = '3 or 4 digits.'
   return errors
