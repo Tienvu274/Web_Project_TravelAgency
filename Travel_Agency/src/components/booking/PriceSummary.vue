@@ -18,7 +18,7 @@
         <dd>{{ euro(price.options) }}</dd>
       </template>
       <template v-if="price.discount">
-        <dt>Promo {{ promo ? promo.code : '' }}</dt>
+        <dt>Promo {{ promo ? `${promo.code} (${promoLabel(promo)})` : '' }}</dt>
         <dd class="discount">− {{ euro(price.discount) }}</dd>
       </template>
     </dl>
@@ -30,7 +30,7 @@
 </template>
 
 <script>
-import { formatEuro, round2 } from '../../utils/pricing.js'
+import { formatEuro, promoLabel, round2 } from '../../utils/pricing.js'
 
 export default {
   name: 'PriceSummary',
@@ -47,7 +47,7 @@ export default {
       return round2(this.pkg.pricePerAdult * (1 - (this.pkg.childDiscount || 0)))
     },
   },
-  methods: { euro: formatEuro },
+  methods: { euro: formatEuro, promoLabel },
 }
 </script>
 

@@ -1,6 +1,6 @@
 // Booking records (T18, T23 - Simo): reference, frozen price, simulated payment, cancellation.
 // See docs/DATA_MODEL.md "Booking" and "Business rules".
-import { computePrice, daysBetween, refundFor } from './pricing.js'
+import { computePrice, daysBetween, promoLabel, refundFor, round2 } from './pricing.js'
 import { displayStatus } from './adminBookings.js'
 import { todayISO } from './adminPackages.js'
 import { isValidISODate } from './packageForm.js'
@@ -124,4 +124,57 @@ export function optionLabels(booking, pkg) {
     if (!option) return id
     return option.perPerson ? `${option.label} × ${people}` : option.label
   })
+}
+
+/**
+ * Invoice lines (T27). Detailed lines (adults, children, each option) are rebuilt from the
+ * package only when they add up to the frozen price; if the package changed or was deleted
+ * since the booking, one line per frozen amount is used instead. The total is always the
+ * frozen booking.price.total.
+ */
+export function invoiceLines(booking, pkg, promo = null) {
+  const amount = (key) => round2(Number(booking?.price?.[key]) || 0)
+  const base = amount('base')
+  const options = amount('options')
+  const discount = amount('discount')
+  const title = pkg?.title || 'Trip'
+  const date = formatDay(booking?.departureDate)
+
+  let lines = detailedLines(booking, pkg, `${title} – %s (${date})`)
+  const sum = round2((lines ?? []).reduce((total, item) => total + item.amount, 0))
+  if (!lines?.length || sum !== round2(base + options)) {
+    lines = [line(`${title} – ${travelersLabel(booking?.travelers)} (${date})`, 1, base)]
+    if (options) lines.push(line('Options', 1, options))
+  }
+  if (discount) {
+    const label = promo ? ` (${promoLabel(promo)})` : ''
+    lines.push({
+      label: `Promo code ${booking.promoCode || ''}${label}`.trim(),
+      quantity: null,
+      unit: null,
+      amount: -discount,
+    })
+  }
+  return lines
+}
+
+/** Adults, children and options at the current package prices, or null if not possible. */
+function detailedLines(booking, pkg, travelerLabel) {
+  if (!Number.isFinite(Number(pkg?.pricePerAdult))) return null
+  const adults = Number(booking?.travelers?.adults) || 0
+  const children = Number(booking?.travelers?.children) || 0
+  const childPrice = pkg.pricePerAdult * (1 - (Number(pkg.childDiscount) || 0))
+  const lines = []
+  if (adults) lines.push(line(travelerLabel.replace('%s', 'adult'), adults, pkg.pricePerAdult))
+  if (children) lines.push(line(travelerLabel.replace('%s', 'child'), children, childPrice))
+  for (const id of booking?.optionIds ?? []) {
+    const option = (pkg.options ?? []).find((item) => item.id === id)
+    if (!option) return null
+    lines.push(line(option.label, option.perPerson ? adults + children : 1, option.price))
+  }
+  return lines
+}
+
+function line(label, quantity, unit) {
+  return { label, quantity, unit: round2(unit), amount: round2(quantity * unit) }
 }
