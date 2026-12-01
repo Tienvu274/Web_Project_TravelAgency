@@ -51,6 +51,11 @@
       <BookingPrice :booking="booking" class="price" />
 
       <div class="ui-actions buttons">
+        <RouterLink
+          class="link-button"
+          :to="{ name: 'booking-invoice', params: { id: booking.id } }"
+          >🖨 Print the invoice</RouterLink
+        >
         <RouterLink class="link-button" :to="{ name: 'booking-detail', params: { id: booking.id } }"
           >Booking details</RouterLink
         >

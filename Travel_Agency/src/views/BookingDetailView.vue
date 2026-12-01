@@ -70,8 +70,17 @@
           </div>
           <p v-else class="ui-muted">{{ cancellation.reason }}</p>
 
-          <template v-if="cancellation.allowed" #footer>
-            <BaseButton variant="danger" @click="confirming = true">Cancel this booking</BaseButton>
+          <template #footer>
+            <div class="ui-actions">
+              <BaseButton v-if="cancellation.allowed" variant="danger" @click="confirming = true"
+                >Cancel this booking</BaseButton
+              >
+              <RouterLink
+                class="invoice-link"
+                :to="{ name: 'booking-invoice', params: { id: booking.id } }"
+                >🖨 Invoice</RouterLink
+              >
+            </div>
           </template>
         </BaseCard>
 
@@ -230,6 +239,19 @@ h1 .badge {
 .note {
   margin: 12px 0 0;
   font-size: 13px;
+}
+.invoice-link {
+  display: inline-flex;
+  padding: 10px 18px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  font-weight: 600;
+}
+.invoice-link:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+  text-decoration: none;
 }
 @media (max-width: 860px) {
   .layout {

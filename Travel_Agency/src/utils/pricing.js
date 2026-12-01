@@ -52,7 +52,7 @@ export function validatePromo(code, total, promos = [], today = new Date()) {
     .toUpperCase()
   if (!wanted) return { ok: false, promo: null, error: 'Please enter a promo code.' }
 
-  const promo = promos.find((p) => p.code.toUpperCase() === wanted)
+  const promo = promos.find((p) => String(p?.code ?? '').toUpperCase() === wanted)
   if (!promo || promo.active === false)
     return { ok: false, promo: null, error: 'Unknown promo code.' }
 
@@ -95,3 +95,9 @@ export function daysBetween(from, to) {
 
 export const formatEuro = (n) =>
   new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'EUR' }).format(n || 0)
+
+/** Short description of a promo code: "−10 %" or "−€50.00". */
+export function promoLabel(promo) {
+  if (!promo) return ''
+  return promo.type === 'percent' ? `−${promo.value} %` : `−${formatEuro(promo.value)}`
+}

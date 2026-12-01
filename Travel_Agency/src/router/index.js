@@ -52,9 +52,16 @@ export const routes = [
     meta: { title: 'Booking details', requiresAuth: true },
   },
   {
+    path: '/my-bookings/:id/invoice',
+    name: 'booking-invoice',
+    component: () => import('../views/InvoiceView.vue'),
+    props: true,
+    meta: { title: 'Invoice', requiresAuth: true },
+  },
+  {
     path: '/profile',
     name: 'profile',
-    component: placeholder,
+    component: () => import('../views/ProfileView.vue'),
     meta: { title: 'Profile', requiresAuth: true },
   },
   {
