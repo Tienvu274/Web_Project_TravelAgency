@@ -1,8 +1,44 @@
-// Booking records (T18 - Simo): reference, frozen price, simulated payment.
-// See docs/DATA_MODEL.md "Booking".
-import { computePrice } from './pricing.js'
+// Booking records (T18, T23 - Simo): reference, frozen price, simulated payment, cancellation.
+// See docs/DATA_MODEL.md "Booking" and "Business rules".
+import { computePrice, daysBetween, refundFor } from './pricing.js'
+import { displayStatus } from './adminBookings.js'
+import { todayISO } from './adminPackages.js'
+import { isValidISODate } from './packageForm.js'
 
 const REFERENCE = /^TA-\d{4}-(\d+)$/
+export const CANCELLABLE_STATUSES = Object.freeze(['pending', 'confirmed'])
+
+/**
+ * Can the customer cancel this booking today, and how much is refunded?
+ * Only pending/confirmed trips that have not started yet; refund from refundFor()
+ * (> 30 days: 100 %, 7 to 30 days: 50 %, < 7 days: 0 %).
+ */
+export function cancellationInfo(booking, pkg, now = new Date()) {
+  const refused = (reason) => ({ allowed: false, reason, days: null, rate: 0, amount: 0 })
+  const today = todayISO(now)
+  const status = displayStatus(booking, pkg, today)
+  if (status === 'cancelled') return refused('This booking is already cancelled.')
+  if (status === 'completed') return refused('This trip is already over.')
+  if (!CANCELLABLE_STATUSES.includes(status)) return refused('This booking cannot be cancelled.')
+  if (!isValidISODate(booking.departureDate) || booking.departureDate <= today)
+    return refused('This trip has already started.')
+  const { rate, amount } = refundFor(booking, pkg, now)
+  return { allowed: true, reason: '', days: daysBetween(now, booking.departureDate), rate, amount }
+}
+
+export function refundPolicy(rate) {
+  if (rate === 1) return 'more than 30 days before departure: full refund'
+  if (rate === 0.5) return '7 to 30 days before departure: 50 % refund'
+  return 'less than 7 days before departure: no refund'
+}
+
+/** Tab of "My bookings" for a displayed status. */
+export function bookingGroup(status) {
+  if (CANCELLABLE_STATUSES.includes(status)) return 'upcoming'
+  if (status === 'completed') return 'past'
+  if (status === 'cancelled') return 'cancelled'
+  return 'other'
+}
 
 /** Next reference "TA-<year>-<sequence>", the sequence following the highest existing one. */
 export function nextReference(bookings = [], now = new Date()) {
