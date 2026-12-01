@@ -34,7 +34,8 @@ export const routes = [
   {
     path: '/booking/:id/confirmation',
     name: 'booking-confirmation',
-    component: placeholder,
+    component: () => import('../views/BookingConfirmationView.vue'),
+    props: true,
     meta: { title: 'Booking confirmation', requiresAuth: true },
   },
   {

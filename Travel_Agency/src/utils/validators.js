@@ -79,12 +79,14 @@ export function luhn(number) {
 export function validateCard({ holder, number, expiry, cvc }, today = new Date()) {
   const errors = {}
   if (!holder || String(holder).trim().length < 3) errors.holder = 'Card holder name is required.'
-  if (!luhn(number)) errors.number = 'Invalid card number.'
+  const digits = String(number || '').replace(/[\s-]/g, '')
+  if (!/^\d{13,19}$/.test(digits) || !luhn(digits)) errors.number = 'Invalid card number.'
   const m = /^(0[1-9]|1[0-2])\/(\d{2})$/.exec(String(expiry || '').trim())
   if (!m) errors.expiry = 'Use the MM/YY format.'
   else {
-    const end = new Date(2000 + Number(m[2]), Number(m[1]), 0) // last day of the month
-    if (end < today) errors.expiry = 'This card has expired.'
+    // a card is valid until the end of its expiry month
+    const firstDayAfter = new Date(2000 + Number(m[2]), Number(m[1]), 1)
+    if (firstDayAfter <= new Date(today)) errors.expiry = 'This card has expired.'
   }
   if (!/^\d{3,4}$/.test(String(cvc || ''))) errors.cvc = '3 or 4 digits.'
   return errors

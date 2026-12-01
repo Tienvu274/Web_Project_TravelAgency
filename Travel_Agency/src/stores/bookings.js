@@ -2,6 +2,7 @@ import { computed } from 'vue'
 import { defineStore } from 'pinia'
 import { collection, id, timestamp } from './data.js'
 import { useAuthStore } from './auth.js'
+import { nextReference } from '../utils/bookingRecords.js'
 
 export const useBookingStore = defineStore('bookings', () => {
   const data = collection('bookings')
@@ -16,6 +17,7 @@ export const useBookingStore = defineStore('bookings', () => {
       return data.create({
         ...input,
         id: id('bkg'),
+        reference: input.reference || nextReference(data.items.value),
         createdAt: timestamp(),
         status: input.status ?? 'pending',
         refund: input.refund ?? null,
