@@ -251,3 +251,6 @@ Expiry dates below are relative to seed creation.
 - `CITY20`: `fixed`; value EUR 20; minimum EUR 400; expires +60 days; active.
 - `EXPIRED10`: `percent`; value 10; minimum EUR 500; expired -1 day; active flag true.
 - `PAUSED25`: `percent`; value 25; minimum EUR 1000; expires +90 days; inactive.
+
+
+-take-control-last-commit-deploy-vercel-#1
