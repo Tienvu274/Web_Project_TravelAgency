@@ -201,7 +201,7 @@ h2 {
 }
 .kpis {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 14px;
 }
 .label {
@@ -221,6 +221,7 @@ h2 {
   display: grid;
   grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
   gap: 14px;
+  align-items: start;
 }
 ul {
   list-style: none;
@@ -329,6 +330,11 @@ th {
   .col-bar,
   .row-bar {
     transition: none;
+  }
+}
+@media (max-width: 1100px) {
+  .kpis {
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
   }
 }
 @media (max-width: 900px) {

@@ -1,4 +1,5 @@
 import { load, save, STORAGE_KEYS } from './storage.js'
+import { destinationPhoto } from '../utils/packageImages.js'
 
 export const DEMO_ACCOUNTS = Object.freeze({
   admin: { email: 'admin@travelagency.demo', password: 'Admin123!' },
@@ -29,7 +30,10 @@ export async function createSeedData(now = new Date()) {
       country,
       category,
       description: `Explore ${destination} with a curated ${durationDays}-day itinerary, local experiences and time to relax.`,
-      images: [`https://placehold.co/1200x800?text=${encodeURIComponent(destination)}`],
+      images: [
+        destinationPhoto(destination) ||
+          `https://placehold.co/1200x800?text=${encodeURIComponent(destination)}`,
+      ],
       durationDays,
       pricePerAdult,
       childDiscount: 0.3,

@@ -36,17 +36,19 @@ export default {
   gap: 8px;
   padding: 10px 12px;
   border-radius: 10px;
-  background: #f1f4f8;
+  background: var(--bg);
+  border: 1px solid var(--border);
   color: var(--muted);
   font-size: 14px;
 }
 .stepper li.active {
-  background: #e0ecff;
-  color: #1d4ed8;
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--on-primary);
   font-weight: 600;
 }
 .stepper li.done {
-  background: #e7f7ee;
+  background: var(--soft);
   color: var(--ok);
 }
 .num {
@@ -58,6 +60,11 @@ export default {
   background: var(--surface);
   font-size: 13px;
   flex-shrink: 0;
+}
+.stepper li.active .num {
+  background: var(--on-primary);
+  color: var(--primary);
+  font-weight: 700;
 }
 @media (max-width: 600px) {
   .label {

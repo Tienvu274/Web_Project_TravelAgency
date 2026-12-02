@@ -9,10 +9,29 @@ const saved = computed(() => store.activePackages.filter((p) => wishlist.ids.inc
 </script>
 <template>
   <main class="page-container">
-    <h1>Your wishlist</h1>
-    <div class="ui-grid"><PackageCard v-for="pkg in saved" :key="pkg.id" :pkg="pkg" /></div>
-    <p v-if="!saved.length">
-      No saved trips yet. <RouterLink to="/packages">Explore packages</RouterLink>
-    </p>
+    <h1 class="title">Saved trips</h1>
+    <p class="ui-muted">Trips you have marked with the heart, ready when you are.</p>
+    <div class="trip-grid"><PackageCard v-for="pkg in saved" :key="pkg.id" :pkg="pkg" /></div>
+    <div v-if="!saved.length" class="empty">
+      <p>No saved trips yet.</p>
+      <RouterLink to="/packages" class="trip-link">Explore trips</RouterLink>
+    </div>
   </main>
 </template>
+<style scoped>
+.title {
+  margin: 12px 0 6px;
+  font-size: clamp(36px, 5vw, 56px);
+  letter-spacing: -0.05em;
+}
+.trip-grid {
+  margin-top: 24px;
+}
+.empty {
+  margin-top: 24px;
+  padding: 40px;
+  text-align: center;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius);
+}
+</style>

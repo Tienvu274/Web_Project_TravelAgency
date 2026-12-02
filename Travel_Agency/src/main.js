@@ -1,3 +1,6 @@
+import '@fontsource-variable/dm-sans'
+import '@fontsource-variable/playfair-display'
+import '@fontsource-variable/playfair-display/wght-italic.css'
 import './assets/main.css'
 
 import { createPinia } from 'pinia'
