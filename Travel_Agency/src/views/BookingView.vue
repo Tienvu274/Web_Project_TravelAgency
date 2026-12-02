@@ -1,8 +1,15 @@
 <template>
-  <main class="booking">
-    <p v-if="!pkg" class="not-found">This package does not exist or is no longer available.</p>
+  <main class="page-container booking">
+    <div v-if="!pkg" class="not-found">
+      <p>This package does not exist or is no longer available.</p>
+      <RouterLink :to="{ name: 'packages' }">See all trips</RouterLink>
+    </div>
 
     <template v-else>
+      <RouterLink class="back" :to="{ name: 'package-detail', params: { id: pkg.id } }">
+        <AppIcon name="back" :size="16" /> Back to the trip
+      </RouterLink>
+      <h1>Book {{ pkg.title }}</h1>
       <BookingStepper :steps="stepLabels" :current="step" />
 
       <div class="layout">
@@ -36,7 +43,7 @@
               <li><strong>Package:</strong> {{ pkg.title }} ({{ pkg.durationDays }} days)</li>
               <li>
                 <strong>Departure:</strong>
-                {{ new Date(draft.date + 'T00:00:00').toLocaleDateString('en-GB') }}
+                {{ formatDay(draft.date) }}
               </li>
               <li><strong>Travelers:</strong> {{ draft.names.join(', ') }}</li>
               <li><strong>Options:</strong> {{ chosenOptions || 'none' }}</li>
@@ -85,13 +92,14 @@ import StepDateTravelers from '../components/booking/StepDateTravelers.vue'
 import StepOptions from '../components/booking/StepOptions.vue'
 import PriceSummary from '../components/booking/PriceSummary.vue'
 import StepPayment from '../components/booking/StepPayment.vue'
+import AppIcon from '../components/AppIcon.vue'
 import { mapStores } from 'pinia'
 import { useAuthStore } from '../stores/auth.js'
 import { useBookingStore } from '../stores/bookings.js'
 import { useNotificationStore } from '../stores/notifications.js'
 import { computePrice, formatEuro, validatePromo } from '../utils/pricing.js'
 import { validateTravelers, validateNames, validateCard } from '../utils/validators.js'
-import { buildBooking } from '../utils/bookingRecords.js'
+import { buildBooking, formatDay } from '../utils/bookingRecords.js'
 import {
   getPackage,
   getBookings,
@@ -105,7 +113,14 @@ const emptyCard = () => ({ holder: '', number: '', expiry: '', cvc: '' })
 
 export default {
   name: 'BookingView',
-  components: { BookingStepper, StepDateTravelers, StepOptions, PriceSummary, StepPayment },
+  components: {
+    AppIcon,
+    BookingStepper,
+    StepDateTravelers,
+    StepOptions,
+    PriceSummary,
+    StepPayment,
+  },
   props: {
     packageId: { type: String, required: true },
   },
@@ -210,6 +225,7 @@ export default {
   },
   methods: {
     euro: formatEuro,
+    formatDay,
     next() {
       if (this.paying) return
       this.bookings = getBookings()
@@ -281,11 +297,12 @@ export default {
 </script>
 
 <style scoped>
-.booking {
-  max-width: 1100px;
-  margin: 0 auto;
-  padding: 24px 16px;
-  font-family: system-ui, sans-serif;
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 14px;
+  font-weight: 600;
 }
 .layout {
   display: grid;
@@ -295,9 +312,10 @@ export default {
 }
 .card {
   border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 20px;
+  border-radius: var(--radius-lg);
+  padding: 24px;
   background: var(--surface);
+  box-shadow: var(--shadow);
 }
 .actions {
   display: flex;
@@ -317,12 +335,21 @@ export default {
   font-weight: 600;
   cursor: pointer;
 }
+.btn-primary:hover:not(:disabled) {
+  background: var(--primary-hover);
+}
 .btn-ghost {
   padding: 11px 18px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-strong);
   border-radius: 8px;
-  background: var(--surface);
+  background: transparent;
+  color: var(--primary);
+  font-weight: 600;
   cursor: pointer;
+}
+.btn-ghost:hover:not(:disabled) {
+  border-color: var(--primary);
+  background: var(--soft);
 }
 .review ul {
   padding-left: 18px;

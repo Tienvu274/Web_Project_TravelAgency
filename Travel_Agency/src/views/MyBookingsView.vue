@@ -182,8 +182,8 @@ th {
   white-space: nowrap;
 }
 .mono {
-  font-family: ui-monospace, monospace;
-  font-size: 13px;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
 }
 .details {
   display: inline-block;

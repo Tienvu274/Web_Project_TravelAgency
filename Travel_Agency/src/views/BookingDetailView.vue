@@ -1,6 +1,8 @@
 <template>
   <main class="page-container">
-    <p><RouterLink :to="{ name: 'my-bookings' }">← My bookings</RouterLink></p>
+    <RouterLink class="back" :to="{ name: 'my-bookings' }">
+      <AppIcon name="back" :size="16" /> My bookings
+    </RouterLink>
 
     <BaseCard v-if="!booking" title="Booking not found">
       <p class="ui-muted">This booking does not exist or does not belong to your account.</p>
@@ -78,7 +80,7 @@
               <RouterLink
                 class="invoice-link"
                 :to="{ name: 'booking-invoice', params: { id: booking.id } }"
-                >🖨 Invoice</RouterLink
+                >Print invoice</RouterLink
               >
             </div>
           </template>
@@ -114,6 +116,7 @@
 
 <script>
 import { mapStores } from 'pinia'
+import AppIcon from '../components/AppIcon.vue'
 import BaseBadge from '../components/BaseBadge.vue'
 import BaseButton from '../components/BaseButton.vue'
 import BaseCard from '../components/BaseCard.vue'
@@ -136,7 +139,7 @@ import { formatEuro } from '../utils/pricing.js'
 
 export default {
   name: 'BookingDetailView',
-  components: { BaseBadge, BaseButton, BaseCard, BaseModal, BookingPrice },
+  components: { AppIcon, BaseBadge, BaseButton, BaseCard, BaseModal, BookingPrice },
   props: {
     id: { type: String, required: true },
   },
@@ -199,9 +202,18 @@ export default {
 </script>
 
 <style scoped>
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 14px;
+  font-weight: 600;
+}
 h1 .badge {
   vertical-align: middle;
   margin-left: 6px;
+  font-family: var(--sans);
+  letter-spacing: 0;
 }
 .layout {
   display: grid;
