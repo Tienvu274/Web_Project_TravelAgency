@@ -4,12 +4,13 @@ import { useAuthStore } from '../stores/auth.js'
 const placeholder = () => import('../views/PlaceholderView.vue')
 
 export const routes = [
-  { path: '/', name: 'home', component: placeholder, meta: { title: 'Home' } },
-  { path: '/packages', name: 'packages', component: placeholder, meta: { title: 'Packages' } },
+  { path: '/wishlist', name: 'wishlist', component: () => import('../views/WishlistView.vue'), meta: { title: 'Wishlist' } },
+  { path: '/', name: 'home', component: () => import('../views/HomeView.vue'), meta: { title: 'Home' } },
+  { path: '/packages', name: 'packages', component: () => import('../views/PackagesView.vue'), meta: { title: 'Packages' } },
   {
     path: '/packages/:id',
     name: 'package-detail',
-    component: placeholder,
+    component: () => import('../views/PackageDetailView.vue'),
     meta: { title: 'Package details' },
   },
   {
