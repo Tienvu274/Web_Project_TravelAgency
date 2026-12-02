@@ -28,39 +28,180 @@
     padding: 18px 0;
   }
 }
-.app-shell { min-height: 100vh; display: flex; flex-direction: column; }
-.app-footer { margin-top: auto; border-top: 1px solid var(--border); color: var(--muted); }
-.travel-hero { padding: clamp(24px,6vw,72px); border-radius: var(--radius); background: linear-gradient(120deg,#08475b,#0b6e8a); color: white; }
-.travel-hero h1 { font-size: clamp(30px,5vw,56px); }
-.travel-hero input { flex: 1; min-width: 0; }
-.trip-card,.trip-panel,.trip-filters { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); }
-.trip-card { overflow: hidden; display: flex; flex-direction: column; }
-.trip-card img { width: 100%; aspect-ratio: 3/2; object-fit: cover; background: var(--border); }
-.trip-body,.trip-panel,.trip-filters { padding: 20px; }
-.trip-body { flex: 1; display: flex; flex-direction: column; }
-.trip-body .ui-actions { margin-top: auto; }
-.trip-link { display: inline-block; background: var(--primary); color: var(--on-primary); padding: 10px 16px; border-radius: 8px; font-weight: 600; }
-.section-heading { margin: 24px 0; justify-content: space-between; }
-.section-heading h2 { margin: 0; }
-.trip-filters { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,160px),1fr)); gap: 12px; align-items: end; margin-bottom: 20px; }
-.trip-filters label,.review-form label { display: grid; gap: 5px; }
-.trip-filters input,.trip-filters select,.review-form select,.review-form textarea,.travel-hero input { width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text); }
-.trip-detail { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 24px; margin: 20px 0; }
-.trip-detail img { border-radius: var(--radius); width: 100%; }
-.review { border-bottom: 1px solid var(--border); padding: 12px 0; overflow-wrap: anywhere; }
-.review-form { display: grid; gap: 12px; max-width: 500px; margin-top: 20px; }
-@media(max-width: 650px) { .trip-detail { grid-template-columns: 1fr; } .travel-hero form { align-items: stretch; flex-direction: column; } }
+.app-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+.app-footer {
+  margin-top: auto;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+}
+.travel-hero {
+  padding: clamp(24px, 6vw, 72px);
+  border-radius: var(--radius);
+  background: linear-gradient(120deg, #08475b, #0b6e8a);
+  color: white;
+}
+.travel-hero h1 {
+  font-size: clamp(30px, 5vw, 56px);
+}
+.travel-hero input {
+  flex: 1;
+  min-width: 0;
+}
+.trip-card,
+.trip-panel,
+.trip-filters {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.trip-card {
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.trip-card img {
+  width: 100%;
+  aspect-ratio: 3/2;
+  object-fit: cover;
+  background: var(--border);
+}
+.trip-body,
+.trip-panel,
+.trip-filters {
+  padding: 20px;
+}
+.trip-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.trip-body .ui-actions {
+  margin-top: auto;
+}
+.trip-link {
+  display: inline-block;
+  background: var(--primary);
+  color: var(--on-primary);
+  padding: 10px 16px;
+  border-radius: 8px;
+  font-weight: 600;
+}
+.section-heading {
+  margin: 24px 0;
+  justify-content: space-between;
+}
+.section-heading h2 {
+  margin: 0;
+}
+.trip-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
+  gap: 12px;
+  align-items: end;
+  margin-bottom: 20px;
+}
+.trip-filters label,
+.review-form label {
+  display: grid;
+  gap: 5px;
+}
+.trip-filters input,
+.trip-filters select,
+.review-form select,
+.review-form textarea,
+.travel-hero input {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+}
+.trip-detail {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  margin: 20px 0;
+}
+.trip-detail img {
+  border-radius: var(--radius);
+  width: 100%;
+}
+.review {
+  border-bottom: 1px solid var(--border);
+  padding: 12px 0;
+  overflow-wrap: anywhere;
+}
+.review-form {
+  display: grid;
+  gap: 12px;
+  max-width: 500px;
+  margin-top: 20px;
+}
+@media (max-width: 650px) {
+  .trip-detail {
+    grid-template-columns: 1fr;
+  }
+  .travel-hero form {
+    align-items: stretch;
+    flex-direction: column;
+  }
+}
 
 /* T32: keyboard access and small-screen layout */
-.skip-link { position: absolute; top: 8px; left: 8px; z-index: 100; padding: 12px; background: var(--surface); color: var(--text); transform: translateY(-200%); }
-.skip-link:focus { transform: none; }
-.trip-card, .trip-panel, .trip-filters, .trip-detail > * { min-width: 0; overflow-wrap: anywhere; }
-.trip-card .ui-button, .trip-panel .ui-button, .trip-link, .trip-filters .ui-button { min-height: 44px; }
-.travel-hero :focus-visible { outline-color: white; }
-.travel-hero input:focus-visible { outline-color: #f4a259; }
+.skip-link {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 100;
+  padding: 12px;
+  background: var(--surface);
+  color: var(--text);
+  transform: translateY(-200%);
+}
+.skip-link:focus {
+  transform: none;
+}
+.trip-card,
+.trip-panel,
+.trip-filters,
+.trip-detail > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.trip-card .ui-button,
+.trip-panel .ui-button,
+.trip-link,
+.trip-filters .ui-button {
+  min-height: 44px;
+}
+.travel-hero :focus-visible {
+  outline-color: white;
+}
+.travel-hero input:focus-visible {
+  outline-color: #f4a259;
+}
 @media (max-width: 600px) {
-  .app-shell > header nav { width: 100%; gap: 8px 14px; }
-  .app-shell > header nav a { padding: 8px 0; }
-  .trip-body, .trip-panel, .trip-filters { padding: 14px; }
-  .trip-card .ui-actions > *, .trip-panel .ui-actions > * { flex: 1 1 140px; text-align: center; }
+  .app-shell > header nav {
+    width: 100%;
+    gap: 8px 14px;
+  }
+  .app-shell > header nav a {
+    padding: 8px 0;
+  }
+  .trip-body,
+  .trip-panel,
+  .trip-filters {
+    padding: 14px;
+  }
+  .trip-card .ui-actions > *,
+  .trip-panel .ui-actions > * {
+    flex: 1 1 140px;
+    text-align: center;
+  }
 }

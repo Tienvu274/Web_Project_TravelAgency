@@ -30,7 +30,9 @@ async function logout() {
       <nav aria-label="Main navigation">
         <RouterLink to="/packages">Packages</RouterLink>
         <RouterLink to="/wishlist">Wishlist</RouterLink>
-        <BaseButton size="small" :aria-pressed="theme.dark" @click="theme.dark = !theme.dark">{{ theme.dark ? 'Light mode' : 'Dark mode' }}</BaseButton>
+        <BaseButton size="small" :aria-pressed="theme.dark" @click="theme.dark = !theme.dark">{{
+          theme.dark ? 'Light mode' : 'Dark mode'
+        }}</BaseButton>
         <template v-if="auth.isAuthenticated">
           <RouterLink to="/my-bookings">My bookings</RouterLink>
           <RouterLink to="/profile">Profile</RouterLink>
@@ -46,7 +48,9 @@ async function logout() {
     </header>
     <AppNotification />
     <div id="main-content" tabindex="-1"><RouterView /></div>
-    <footer class="page-container app-footer">Travel Agency · <RouterLink to="/packages">Explore trips</RouterLink></footer>
+    <footer class="page-container app-footer">
+      Travel Agency · <RouterLink to="/packages">Explore trips</RouterLink>
+    </footer>
   </div>
 </template>
 
