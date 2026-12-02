@@ -22,12 +22,16 @@ defineProps({
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 10px 18px;
-  border: 1px solid var(--border);
+  padding: 11px 20px;
+  border: 1px solid var(--border-strong);
   border-radius: 8px;
-  background: var(--surface);
-  color: var(--text);
+  background: transparent;
+  color: var(--primary);
   font-weight: 600;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
 }
 .ui-button.primary {
   background: var(--primary);
@@ -39,7 +43,7 @@ defineProps({
 }
 .ui-button.secondary:hover:not(:disabled) {
   border-color: var(--primary);
-  color: var(--primary);
+  background: var(--soft);
 }
 .ui-button.danger {
   color: var(--danger);
@@ -50,7 +54,7 @@ defineProps({
   color: var(--bg);
 }
 .ui-button.small {
-  padding: 5px 11px;
+  padding: 6px 12px;
   font-size: 13px;
 }
 .ui-button.full {

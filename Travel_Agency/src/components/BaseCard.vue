@@ -17,8 +17,7 @@ defineProps({ title: { type: String, default: '' } })
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 20px;
-  box-shadow: var(--shadow);
+  padding: 22px;
   min-width: 0;
 }
 .header {

@@ -26,9 +26,9 @@ const tone = computed(
   display: inline-block;
   border: 1px solid currentColor;
   border-radius: 999px;
-  padding: 2px 9px;
+  padding: 2px 10px;
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1.5;
 }
 .ok {
