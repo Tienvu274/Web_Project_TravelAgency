@@ -1,4 +1,4 @@
-// Read-only view model for the admin bookings table (T20).
+// View model for the admin bookings table (T20) and admin status changes (T24).
 // Every lookup is defensive: a booking may reference a deleted user/package
 // or contain hand-edited data in localStorage.
 import { isValidISODate } from './packageForm.js'
@@ -61,6 +61,8 @@ export function buildBookingRows(bookings, packages, users, today = todayISO()) 
         travelersLabel: travelersLabel(b),
         total: Number.isFinite(total) ? total : null,
         status: displayStatus(b, pkg, today),
+        storedStatus: b.status ?? 'unknown',
+        nextStatuses: allowedStatusChanges(b, pkg, today),
         rawId: { user: b.userId ?? '', package: b.packageId ?? '' },
       }
     })
@@ -93,4 +95,42 @@ export function sortRows(rows, direction = 'desc') {
     if (!b.departure) return -1
     return sign * a.departure.localeCompare(b.departure) || a.reference.localeCompare(b.reference)
   })
+}
+
+/**
+ * Status changes the admin may apply (T24). The stored status is used, not the displayed one:
+ * - pending   → confirmed or cancelled
+ * - confirmed → cancelled (before departure) or completed (once the trip has ended)
+ * - cancelled and completed are final.
+ */
+export function allowedStatusChanges(booking, pkg, today = todayISO()) {
+  const status = booking?.status
+  const started = !isValidISODate(booking?.departureDate) || booking.departureDate <= today
+  const ended = displayStatus({ ...booking, status: 'confirmed' }, pkg, today) === 'completed'
+  if (status === 'pending') return started ? ['cancelled'] : ['confirmed', 'cancelled']
+  if (status === 'confirmed') {
+    const next = []
+    if (!started) next.push('cancelled')
+    if (ended) next.push('completed')
+    return next
+  }
+  return []
+}
+
+/**
+ * Fields to save when the admin changes a status. A cancellation decided by the agency
+ * refunds the customer in full (the customer refund scale only applies to customer requests).
+ */
+export function statusChangePatch(booking, next, pkg, now = new Date()) {
+  if (!allowedStatusChanges(booking, pkg, todayISO(now)).includes(next))
+    throw new Error(`Cannot change a ${booking?.status ?? 'unknown'} booking to ${next}`)
+  if (next !== 'cancelled') return { status: next }
+  const total = Number(booking.price?.total)
+  const date = now.toISOString()
+  return {
+    status: 'cancelled',
+    cancelledAt: date,
+    cancelledBy: 'agency',
+    refund: { amount: Number.isFinite(total) ? total : 0, rate: 1, date },
+  }
 }

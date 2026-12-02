@@ -4,7 +4,9 @@ import BaseBadge from '../../components/BaseBadge.vue'
 import BaseButton from '../../components/BaseButton.vue'
 import BaseCard from '../../components/BaseCard.vue'
 import BaseInput from '../../components/BaseInput.vue'
+import BaseModal from '../../components/BaseModal.vue'
 import { useBookingStore } from '../../stores/bookings.js'
+import { useNotificationStore } from '../../stores/notifications.js'
 import { usePackageStore } from '../../stores/packages.js'
 import { useUserStore } from '../../stores/users.js'
 import { formatPrice, todayISO } from '../../utils/adminPackages.js'
@@ -13,11 +15,13 @@ import {
   buildBookingRows,
   filterRows,
   sortRows,
+  statusChangePatch,
 } from '../../utils/adminBookings.js'
 
 const bookings = useBookingStore()
 const packages = usePackageStore()
 const users = useUserStore()
+const notify = useNotificationStore()
 
 const query = ref('')
 const status = ref('all')
@@ -42,6 +46,34 @@ const dateFmt = new Intl.DateTimeFormat('en-GB', {
 })
 const fmtDate = (iso) => (iso ? dateFmt.format(new Date(`${iso}T00:00:00Z`)) : '—')
 
+const capitalize = (s) => s.charAt(0).toUpperCase() + s.slice(1)
+
+// T24: status change, confirmed in a dialog (a cancellation refunds the customer in full).
+const change = ref(null)
+const changeOpen = computed({
+  get: () => change.value !== null,
+  set: (open) => {
+    if (!open) change.value = null
+  },
+})
+function askChange(row, event) {
+  const next = event.target.value
+  event.target.value = ''
+  if (next) change.value = { row, next }
+}
+function applyChange() {
+  const { row, next } = change.value
+  try {
+    const booking = bookings.getById(row.id)
+    if (!booking) throw new Error('Booking not found')
+    bookings.update(row.id, statusChangePatch(booking, next, packages.getById(booking.packageId)))
+    notify.success(`${row.reference} is now ${next}.`)
+  } catch (error) {
+    notify.error(error.message)
+  }
+  change.value = null
+}
+
 function resetFilters() {
   query.value = ''
   status.value = 'all'
@@ -65,7 +97,7 @@ function resetFilters() {
           <select id="booking-status" v-model="status">
             <option value="all">All statuses</option>
             <option v-for="s in BOOKING_STATUSES" :key="s" :value="s">
-              {{ s.charAt(0).toUpperCase() + s.slice(1) }}
+              {{ capitalize(s) }}
             </option>
           </select>
         </div>
@@ -101,6 +133,7 @@ function resetFilters() {
               <th scope="col">Travelers</th>
               <th scope="col" class="num">Amount</th>
               <th scope="col">Status</th>
+              <th scope="col">Change status</th>
             </tr>
           </thead>
           <tbody>
@@ -130,16 +163,59 @@ function resetFilters() {
               </td>
               <td>{{ row.travelersLabel }}</td>
               <td class="num">{{ row.total === null ? '—' : formatPrice(row.total) }}</td>
-              <td><BaseBadge :status="row.status" /></td>
+              <td>
+                <BaseBadge :status="row.status" />
+                <small v-if="row.status !== row.storedStatus" class="ui-muted sub"
+                  >saved as {{ row.storedStatus }}</small
+                >
+              </td>
+              <td>
+                <select
+                  v-if="row.nextStatuses.length"
+                  class="status-select"
+                  :aria-label="`Change status of ${row.reference}`"
+                  @change="askChange(row, $event)"
+                >
+                  <option value="">Choose…</option>
+                  <option v-for="s in row.nextStatuses" :key="s" :value="s">
+                    {{ s === 'cancelled' ? 'Cancel (full refund)' : `Mark ${s}` }}
+                  </option>
+                </select>
+                <span v-else class="ui-muted">—</span>
+              </td>
             </tr>
           </tbody>
         </table>
       </div>
       <p class="ui-muted note">
-        Read-only. Bookings whose trip has ended are shown as completed. Status management comes
-        later (T24).
+        Bookings whose trip has ended are shown as completed; mark them completed to save it (this
+        lets the customer write a review). A cancellation by the agency refunds the full amount.
       </p>
     </BaseCard>
+
+    <BaseModal v-model="changeOpen" title="Change booking status" title-id="booking-status-title">
+      <template v-if="change">
+        <p>
+          Change <strong>{{ change.row.reference }}</strong> ({{ change.row.clientName }}) from
+          {{ change.row.storedStatus }} to <strong>{{ change.next }}</strong>?
+        </p>
+        <p v-if="change.next === 'cancelled'" class="ui-muted">
+          The customer will be refunded
+          {{ change.row.total === null ? 'in full' : formatPrice(change.row.total) }}. This cannot
+          be undone.
+        </p>
+      </template>
+      <template #footer>
+        <BaseButton @click="change = null">Keep current status</BaseButton>
+        <BaseButton
+          v-if="change"
+          :variant="change.next === 'cancelled' ? 'danger' : 'primary'"
+          @click="applyChange"
+        >
+          {{ change.next === 'cancelled' ? 'Cancel booking' : `Mark ${change.next}` }}
+        </BaseButton>
+      </template>
+    </BaseModal>
   </section>
 </template>
 
@@ -166,6 +242,11 @@ select {
   background: var(--surface);
   color: var(--text);
 }
+.status-select {
+  width: auto;
+  padding: 6px 8px;
+  font-size: 13px;
+}
 .count {
   font-size: 13px;
   margin: 0 0 8px;
@@ -176,7 +257,7 @@ select {
 table {
   width: 100%;
   border-collapse: collapse;
-  min-width: 760px;
+  min-width: 940px;
 }
 th,
 td {

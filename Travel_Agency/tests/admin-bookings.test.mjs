@@ -7,6 +7,8 @@ import {
   displayStatus,
   filterRows,
   sortRows,
+  allowedStatusChanges,
+  statusChangePatch,
 } from '../src/utils/adminBookings.js'
 
 const today = '2026-12-01'
@@ -112,4 +114,36 @@ test('sortRows sorts by departure, invalid dates last, without mutating input', 
     rows.map((r) => r.id),
     before,
   )
+})
+
+test('allowedStatusChanges (T24)', () => {
+  const pkg = { id: 'p1', durationDays: 5 }
+  const b = (status, departureDate) => ({ status, departureDate })
+  assert.deepEqual(allowedStatusChanges(b('pending', '2027-01-10'), pkg, today), [
+    'confirmed',
+    'cancelled',
+  ])
+  assert.deepEqual(allowedStatusChanges(b('pending', '2026-11-20'), pkg, today), ['cancelled'])
+  assert.deepEqual(allowedStatusChanges(b('confirmed', '2027-01-10'), pkg, today), ['cancelled'])
+  // trip running (started 28/11, ends 03/12): nothing to do yet
+  assert.deepEqual(allowedStatusChanges(b('confirmed', '2026-11-28'), pkg, today), [])
+  assert.deepEqual(allowedStatusChanges(b('confirmed', '2026-11-01'), pkg, today), ['completed'])
+  assert.deepEqual(allowedStatusChanges(b('cancelled', '2027-01-10'), pkg, today), [])
+  assert.deepEqual(allowedStatusChanges(b('completed', '2026-11-01'), pkg, today), [])
+  assert.deepEqual(allowedStatusChanges(null, pkg, today), [])
+})
+
+test('statusChangePatch: agency cancellation refunds in full, invalid changes throw', () => {
+  const now = new Date('2026-12-01T12:00:00Z')
+  const pkg = { id: 'p1', durationDays: 5 }
+  const booking = { status: 'confirmed', departureDate: '2027-01-10', price: { total: 1968 } }
+  const patch = statusChangePatch(booking, 'cancelled', pkg, now)
+  assert.equal(patch.status, 'cancelled')
+  assert.equal(patch.cancelledBy, 'agency')
+  assert.deepEqual(patch.refund, { amount: 1968, rate: 1, date: now.toISOString() })
+  assert.deepEqual(statusChangePatch({ ...booking, status: 'pending' }, 'confirmed', pkg, now), {
+    status: 'confirmed',
+  })
+  assert.throws(() => statusChangePatch(booking, 'completed', pkg, now), /Cannot change/)
+  assert.throws(() => statusChangePatch({ status: 'cancelled' }, 'confirmed', pkg, now))
 })
