@@ -1,12 +1,25 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { useAuthStore } from '../stores/auth.js'
 
-const placeholder = () => import('../views/PlaceholderView.vue')
-
 export const routes = [
-  { path: '/wishlist', name: 'wishlist', component: () => import('../views/WishlistView.vue'), meta: { title: 'Wishlist' } },
-  { path: '/', name: 'home', component: () => import('../views/HomeView.vue'), meta: { title: 'Home' } },
-  { path: '/packages', name: 'packages', component: () => import('../views/PackagesView.vue'), meta: { title: 'Packages' } },
+  {
+    path: '/wishlist',
+    name: 'wishlist',
+    component: () => import('../views/WishlistView.vue'),
+    meta: { title: 'Wishlist' },
+  },
+  {
+    path: '/',
+    name: 'home',
+    component: () => import('../views/HomeView.vue'),
+    meta: { title: 'Home' },
+  },
+  {
+    path: '/packages',
+    name: 'packages',
+    component: () => import('../views/PackagesView.vue'),
+    meta: { title: 'Packages' },
+  },
   {
     path: '/packages/:id',
     name: 'package-detail',
@@ -95,7 +108,7 @@ export const routes = [
         'Manage bookings',
         () => import('../views/admin/AdminBookingsView.vue'),
       ],
-      ['users', 'admin-users', 'Manage users', placeholder],
+      ['users', 'admin-users', 'Manage users', () => import('../views/admin/AdminUsersView.vue')],
     ].map(([path, name, title, component]) => ({
       path,
       name,
