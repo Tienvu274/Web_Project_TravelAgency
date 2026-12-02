@@ -1,10 +1,9 @@
 <template>
   <aside class="summary">
+    <img v-if="photo" class="photo" :src="photo" alt="" width="640" height="300" loading="lazy" />
     <h3>{{ pkg.title }}</h3>
     <p class="muted">{{ pkg.destination }}, {{ pkg.country }} · {{ pkg.durationDays }} days</p>
-    <p v-if="date" class="muted">
-      Departure: {{ new Date(date + 'T00:00:00').toLocaleDateString('en-GB') }}
-    </p>
+    <p v-if="date" class="muted">Departure: {{ formatDay(date) }}</p>
 
     <dl>
       <dt>{{ adults }} adult(s) × {{ euro(pkg.pricePerAdult) }}</dt>
@@ -31,6 +30,8 @@
 
 <script>
 import { formatEuro, promoLabel, round2 } from '../../utils/pricing.js'
+import { formatDay } from '../../utils/bookingRecords.js'
+import { packageImage } from '../../utils/packageImages.js'
 
 export default {
   name: 'PriceSummary',
@@ -46,19 +47,32 @@ export default {
     childPrice() {
       return round2(this.pkg.pricePerAdult * (1 - (this.pkg.childDiscount || 0)))
     },
+    photo() {
+      return packageImage(this.pkg, 640)
+    },
   },
-  methods: { euro: formatEuro, promoLabel },
+  methods: { euro: formatEuro, promoLabel, formatDay },
 }
 </script>
 
 <style scoped>
 .summary {
   border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 18px;
+  border-radius: var(--radius-lg);
+  padding: 20px;
   background: var(--surface);
+  box-shadow: var(--shadow);
+  overflow: hidden;
   position: sticky;
   top: 16px;
+}
+.photo {
+  display: block;
+  width: calc(100% + 40px);
+  max-width: none;
+  height: 150px;
+  margin: -20px -20px 16px;
+  object-fit: cover;
 }
 h3 {
   margin: 0 0 4px;

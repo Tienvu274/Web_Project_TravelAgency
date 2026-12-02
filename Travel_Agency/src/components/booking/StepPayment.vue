@@ -61,7 +61,7 @@
         <label for="card-cvc">CVC</label>
         <input
           id="card-cvc"
-          type="password"
+          type="text"
           inputmode="numeric"
           autocomplete="cc-csc"
           maxlength="4"
@@ -107,16 +107,5 @@ export default {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 160px));
   gap: 16px;
-}
-input[type='password'] {
-  padding: 9px 10px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  font-size: 15px;
-  background: var(--surface);
-  color: var(--text);
-}
-input[type='password'].invalid {
-  border-color: var(--danger);
 }
 </style>

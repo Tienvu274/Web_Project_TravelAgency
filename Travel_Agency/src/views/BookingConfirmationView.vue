@@ -54,7 +54,7 @@
         <RouterLink
           class="link-button"
           :to="{ name: 'booking-invoice', params: { id: booking.id } }"
-          >🖨 Print the invoice</RouterLink
+          >Print the invoice</RouterLink
         >
         <RouterLink class="link-button" :to="{ name: 'booking-detail', params: { id: booking.id } }"
           >Booking details</RouterLink
@@ -124,8 +124,8 @@ export default {
   padding: 4px 12px;
   border: 1px dashed var(--primary);
   border-radius: 8px;
-  font-family: ui-monospace, monospace;
   font-size: 18px;
+  font-variant-numeric: tabular-nums;
   letter-spacing: 0.04em;
 }
 .facts,
