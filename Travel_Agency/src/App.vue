@@ -24,6 +24,7 @@ async function logout() {
 
 <template>
   <div class="app-shell">
+    <a class="skip-link" href="#main-content">Skip to content</a>
     <header class="page-container">
       <RouterLink class="brand" to="/">Travel Agency</RouterLink>
       <nav aria-label="Main navigation">
@@ -44,7 +45,7 @@ async function logout() {
       </nav>
     </header>
     <AppNotification />
-    <RouterView />
+    <div id="main-content" tabindex="-1"><RouterView /></div>
     <footer class="page-container app-footer">Travel Agency · <RouterLink to="/packages">Explore trips</RouterLink></footer>
   </div>
 </template>
