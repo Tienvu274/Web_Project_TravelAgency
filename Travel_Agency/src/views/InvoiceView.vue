@@ -7,16 +7,16 @@
 
     <template v-else>
       <div class="toolbar no-print">
-        <RouterLink :to="{ name: 'booking-detail', params: { id: booking.id } }"
-          >← Booking {{ booking.reference }}</RouterLink
-        >
+        <RouterLink class="back" :to="{ name: 'booking-detail', params: { id: booking.id } }">
+          <AppIcon name="back" :size="16" /> Booking {{ booking.reference }}
+        </RouterLink>
         <BaseButton variant="primary" @click="print">Print / save as PDF</BaseButton>
       </div>
 
       <article class="invoice" aria-labelledby="invoice-title">
         <header class="head">
           <div>
-            <p class="brand">Travel Agency</p>
+            <p class="brand">travel agency<span>.</span></p>
             <p class="muted">12 rue de la Paix, 75002 Paris · contact@travelagency.demo</p>
           </div>
           <div class="meta">
@@ -86,6 +86,7 @@
 
 <script>
 import { mapStores } from 'pinia'
+import AppIcon from '../components/AppIcon.vue'
 import BaseButton from '../components/BaseButton.vue'
 import BaseCard from '../components/BaseCard.vue'
 import { useAuthStore } from '../stores/auth.js'
@@ -104,7 +105,7 @@ import { formatEuro } from '../utils/pricing.js'
 
 export default {
   name: 'InvoiceView',
-  components: { BaseButton, BaseCard },
+  components: { AppIcon, BaseButton, BaseCard },
   props: {
     id: { type: String, required: true },
   },
@@ -186,11 +187,22 @@ export default {
   padding-bottom: 16px;
   border-bottom: 2px solid var(--primary);
 }
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+}
 .brand {
   margin: 0;
-  font-size: 22px;
-  font-weight: 800;
+  font-family: var(--serif);
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
   color: var(--primary);
+}
+.brand span {
+  color: var(--accent-ink);
 }
 .meta {
   text-align: right;

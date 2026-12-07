@@ -49,7 +49,12 @@ export default {
 }
 .stepper li.done {
   background: var(--soft);
+  /* --primary on --soft keeps the WCAG AA contrast that --ok did not reach (4.36:1) */
+  color: var(--primary);
+}
+.stepper li.done .num {
   color: var(--ok);
+  font-weight: 700;
 }
 .num {
   width: 24px;
