@@ -239,6 +239,8 @@ select {
   margin: 0 0 8px;
 }
 .table-wrap {
+  /* relative: keeps the absolute .sr-only header text inside the scroll area on phones */
+  position: relative;
   overflow-x: auto;
 }
 table {
