@@ -2,6 +2,7 @@
 import { ref, watch, onMounted } from 'vue'
 const props = defineProps({
   modelValue: Boolean,
+  wide: Boolean,
   title: { type: String, default: 'Confirmation' },
   titleId: { type: String, default: 'travelgo-dialog-title' },
 })
@@ -22,6 +23,7 @@ watch(() => props.modelValue, sync, { flush: 'post' })
   <Teleport to="body">
     <dialog
       ref="dialog"
+      :class="{ wide }"
       :aria-labelledby="titleId"
       @cancel.prevent="close"
       @close="close"
@@ -47,6 +49,9 @@ dialog {
   background: var(--surface);
   color: var(--text);
   box-shadow: var(--shadow);
+}
+dialog.wide {
+  width: min(1050px, calc(100% - 32px));
 }
 dialog::backdrop {
   background: rgb(0 0 0 / 50%);

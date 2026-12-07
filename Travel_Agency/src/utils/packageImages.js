@@ -43,3 +43,30 @@ export function packageImage(pkg, width = 1200) {
   }
   return destinationPhoto(pkg?.destination, width)
 }
+
+const EXTRA_PHOTOS = {
+  lisbon: ['1541320781377-da728298d927', '1654140221674-67dce27ebb0f'],
+}
+
+export function packageGallery(pkg, width = 1400) {
+  const own = (Array.isArray(pkg?.images) ? pkg.images : []).filter(
+    (url) => typeof url === 'string' && /^https?:\/\//.test(url) && !isPlaceholder(url),
+  )
+  const extras =
+    EXTRA_PHOTOS[
+      String(pkg?.destination ?? '')
+        .trim()
+        .toLowerCase()
+    ] ?? []
+  return [
+    ...new Set([
+      packageImage(pkg, width),
+      ...own.map((url) =>
+        url.startsWith(UNSPLASH)
+          ? unsplashUrl(url.slice(UNSPLASH.length).split('?')[0], width)
+          : url,
+      ),
+      ...extras.map((id) => unsplashUrl(id, width)),
+    ]),
+  ].filter(Boolean)
+}
