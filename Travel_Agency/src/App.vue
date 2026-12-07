@@ -28,10 +28,11 @@ async function logout() {
     <header class="page-container site-header">
       <RouterLink class="brand" to="/" aria-label="Travel Agency, home">
         <span class="brand-mark"><AppIcon name="compass" :size="20" /></span>
-        <span class="brand-name">travel agency<span class="brand-dot">.</span></span>
+        <span class="brand-name">TRAVEL<span class="brand-dot">AGENCY</span></span>
       </RouterLink>
       <nav aria-label="Main navigation" class="main-nav">
-        <RouterLink to="/packages" class="nav-link">Discover</RouterLink>
+        <RouterLink to="/" class="nav-link" exact-active-class="is-home">Home</RouterLink>
+        <RouterLink to="/packages" class="nav-link">Destinations</RouterLink>
         <RouterLink to="/wishlist" class="nav-link"><AppIcon name="heart" /> Saved</RouterLink>
         <template v-if="auth.isAuthenticated">
           <RouterLink v-if="auth.isAdmin" to="/admin" class="nav-link"
@@ -78,7 +79,7 @@ async function logout() {
     <footer class="site-footer">
       <div class="page-container footer-inner">
         <div>
-          <p class="footer-brand">travel agency<span class="brand-dot">.</span></p>
+          <p class="footer-brand">TRAVEL<span class="brand-dot">AGENCY</span></p>
           <p class="ui-muted">Small-group trips, booked in a few clicks.</p>
         </div>
         <nav aria-label="Footer" class="footer-links">
@@ -99,46 +100,44 @@ async function logout() {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 12px 28px;
-  padding-top: 18px;
-  padding-bottom: 18px;
+  gap: 16px 30px;
+  padding-top: 22px;
+  padding-bottom: 22px;
 }
 .brand {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   gap: 10px;
-  color: var(--text);
   margin-right: auto;
-}
-.brand:hover {
+  color: var(--text);
   text-decoration: none;
 }
 .brand-mark {
   display: grid;
   place-items: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  background: var(--primary);
-  color: var(--on-primary);
+  width: 38px;
+  height: 38px;
+  background: var(--accent);
+  color: #142b3b;
+  border-radius: 4px;
 }
 .brand-name,
 .footer-brand {
-  font-family: var(--serif);
-  font-size: 24px;
-  font-weight: 700;
-  letter-spacing: -0.03em;
+  font-size: 20px;
+  font-weight: 850;
+  letter-spacing: -0.06em;
   color: var(--text);
 }
 .brand-dot {
-  color: var(--accent-ink);
+  color: var(--primary);
+  margin-left: 3px;
 }
 .main-nav,
 .header-actions {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 6px 22px;
+  flex-wrap: wrap;
+  gap: 18px;
 }
 .header-actions {
   gap: 10px;
@@ -147,104 +146,126 @@ async function logout() {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 6px 0;
-  border-bottom: 2px solid transparent;
+  padding: 8px 0;
   color: var(--muted);
-  font-weight: 600;
+  font-size: 14px;
+  font-weight: 650;
+  border-bottom: 2px solid transparent;
 }
-.nav-link:hover {
+.nav-link:hover,
+.nav-link.router-link-exact-active,
+.nav-link.is-home {
   color: var(--text);
+  border-color: var(--accent);
   text-decoration: none;
-}
-.nav-link.router-link-active {
-  color: var(--text);
-  border-bottom-color: var(--accent-ink);
 }
 .outline-link,
 .solid-link {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 9px 16px;
+  padding: 10px 18px;
   border: 1px solid var(--border-strong);
-  border-radius: 8px;
-  font-weight: 600;
-  color: var(--primary);
-}
-.outline-link:hover {
-  text-decoration: none;
-  background: var(--soft);
-}
-.outline-link.router-link-active {
-  border-color: var(--primary);
+  border-radius: 4px;
+  color: var(--text);
+  font-weight: 700;
+  font-size: 14px;
 }
 .solid-link {
-  background: var(--primary);
-  border-color: var(--primary);
-  color: var(--on-primary);
+  background: var(--accent);
+  color: #142b3b;
+  border-color: var(--accent);
 }
+.outline-link:hover,
 .solid-link:hover {
   text-decoration: none;
-  background: var(--primary-hover);
+  filter: brightness(0.95);
 }
 .icon-button {
   display: grid;
   place-items: center;
   width: 40px;
   height: 40px;
-  border: 1px solid var(--border-strong);
-  border-radius: 50%;
-  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--surface);
   color: var(--primary);
-}
-.icon-button:hover {
-  background: var(--soft);
 }
 .site-footer {
   margin-top: auto;
-  border-top: 1px solid var(--border);
-  background: var(--surface);
+  background: #142b3b;
+  color: #d5e0e9;
 }
 .footer-inner {
   display: grid;
-  grid-template-columns: 1.4fr 1fr;
-  gap: 8px 24px;
-  align-items: start;
+  grid-template-columns: 1fr auto;
+  gap: 24px;
+  padding-top: 40px;
+  padding-bottom: 28px;
 }
 .footer-inner p {
   margin: 0;
 }
 .footer-brand {
-  font-size: 20px;
+  color: #fff;
+  margin-bottom: 8px !important;
+}
+.footer-brand .brand-dot {
+  color: #f3bf4f;
+}
+.footer-inner .ui-muted {
+  color: #bacbd7;
 }
 .footer-links {
   display: flex;
+  gap: 24px;
   flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 18px;
-  font-weight: 600;
+}
+.footer-links a {
+  color: #fff;
 }
 .footer-note {
-  grid-column: 1 / -1;
-  font-size: 13px;
-  padding-top: 14px;
-  margin-top: 8px;
-  border-top: 1px solid var(--border);
+  grid-column: 1/-1;
+  border-top: 1px solid #3b5263;
+  padding-top: 20px;
+  font-size: 12px;
 }
-@media (max-width: 760px) {
-  .site-header {
-    gap: 10px 16px;
-  }
+@media (max-width: 900px) {
   .main-nav {
     order: 3;
     width: 100%;
-    gap: 4px 18px;
+    justify-content: center;
+    border-top: 1px solid var(--border);
+    padding-top: 10px;
+  }
+  .site-header {
+    gap: 12px;
+  }
+}
+@media (max-width: 520px) {
+  .brand-name {
+    font-size: 16px;
+  }
+  .brand-mark {
+    width: 30px;
+    height: 30px;
+  }
+  .header-actions {
+    gap: 6px;
+  }
+  .solid-link,
+  .outline-link {
+    padding: 8px;
+    font-size: 12px;
+  }
+  .header-actions .nav-link {
+    font-size: 12px;
+  }
+  .main-nav {
+    gap: 16px;
   }
   .footer-inner {
     grid-template-columns: 1fr;
-  }
-  .footer-links {
-    justify-content: flex-start;
   }
 }
 </style>

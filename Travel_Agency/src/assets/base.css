@@ -1,25 +1,24 @@
 :root {
   color-scheme: light;
-  /* Palette inspired by Wayfar: off-white paper, forest green, peach accent. */
-  --primary: #294638;
-  --primary-hover: #20382c;
-  --on-primary: #fffdf6;
-  --accent: #ffc198;
-  --accent-ink: #b5622c;
-  --soft: #e8eee7;
+  --primary: #174b65;
+  --primary-hover: #10394f;
+  --on-primary: #ffffff;
+  --accent: #f3bf4f;
+  --accent-ink: #8c5c00;
+  --soft: #edf4f7;
   --ok: #3b7a4f;
   --warn: #a86b12;
   --danger: #a33335;
-  --bg: #faf8f3;
-  --surface: #fffdfa;
-  --text: #212c25;
-  --muted: #606962;
-  --border: #e4e3d9;
-  --border-strong: #d6ddd4;
-  --radius: 13px;
-  --radius-lg: 19px;
+  --bg: #f6f8fa;
+  --surface: #ffffff;
+  --text: #142b3b;
+  --muted: #5c6e7c;
+  --border: #dfe7ed;
+  --border-strong: #c6d3dd;
+  --radius: 6px;
+  --radius-lg: 8px;
   --shadow: 0 12px 35px rgb(25 42 33 / 8%);
-  --serif: 'Playfair Display Variable', Georgia, serif;
+  --serif: var(--sans);
   --sans: 'DM Sans Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --color-background: var(--bg);
   --color-background-soft: var(--surface);
@@ -32,21 +31,21 @@
 .dark,
 [data-theme='dark'] {
   color-scheme: dark;
-  --primary: #a9cdb4;
-  --primary-hover: #c3dfcb;
-  --on-primary: #14201a;
-  --accent: #ffc198;
-  --accent-ink: #ffc198;
-  --soft: #26352d;
+  --primary: #91c9e5;
+  --primary-hover: #b0def3;
+  --on-primary: #0d2433;
+  --accent: #f3bf4f;
+  --accent-ink: #f3bf4f;
+  --soft: #1c3446;
   --ok: #8fd1a5;
   --warn: #f2c46b;
   --danger: #ff9a8f;
-  --bg: #121915;
-  --surface: #1a231e;
-  --text: #eef0ea;
-  --muted: #a7b2aa;
-  --border: #2f3c34;
-  --border-strong: #3d4c43;
+  --bg: #0f1f2c;
+  --surface: #142a3b;
+  --text: #edf5fb;
+  --muted: #a9bdcb;
+  --border: #2b4558;
+  --border-strong: #3e5b70;
   --shadow: 0 12px 35px rgb(0 0 0 / 30%);
 }
 *,
@@ -66,8 +65,8 @@ h1,
 h2,
 h3 {
   font-family: var(--serif);
-  font-weight: 600;
-  line-height: 1.15;
+  font-weight: 750;
+  line-height: 1.12;
   letter-spacing: -0.02em;
   margin: 0 0 0.6em;
 }
