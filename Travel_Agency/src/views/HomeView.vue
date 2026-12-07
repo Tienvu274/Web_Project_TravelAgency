@@ -45,14 +45,18 @@ const promises = [
 </script>
 
 <template>
-  <main class="page-container home">
+  <main class="home">
     <section class="hero" :style="heroStyle">
-      <div class="hero-content">
-        <p class="kicker"><AppIcon name="compass" :size="15" /> Small-group journeys</p>
-        <h1>Find your next <em>adventure.</em></h1>
+      <div class="hero-content page-container">
+        <p class="kicker">Go somewhere that stays with you</p>
+        <h1>A world to explore.<br /><em>A journey of your own.</em></h1>
         <p class="hero-sub">
-          Curated trips worth the journey, from city escapes to high mountains.
+          From quiet mountain trails to cities full of life. Find a small-group trip that feels like
+          you.
         </p>
+        <RouterLink to="/packages" class="hero-link"
+          >Explore destinations <AppIcon name="arrow"
+        /></RouterLink>
       </div>
       <p class="photo-tag"><AppIcon name="pin" :size="14" /> {{ HERO_PHOTO.caption }}</p>
     </section>
@@ -78,10 +82,11 @@ const promises = [
       <button type="submit" class="search-button"><AppIcon name="search" /> Find trips</button>
     </form>
 
-    <section class="featured">
+    <section class="featured page-container">
       <div class="section-head">
         <div>
-          <h2>Your next adventure</h2>
+          <p class="eyebrow">Places worth discovering</p>
+          <h2>Where will you go next?</h2>
           <p class="ui-muted">Our favourite trips of the season, hand-picked by the team.</p>
         </div>
         <RouterLink to="/packages" class="see-all"
@@ -104,7 +109,7 @@ const promises = [
       <p v-if="!featured.length" class="ui-muted">No featured trips currently.</p>
     </section>
 
-    <section class="promises" aria-label="Why travel with us">
+    <section class="promises page-container" aria-label="Why travel with us">
       <article v-for="item in promises" :key="item.title">
         <span class="promise-icon"><AppIcon :name="item.icon" :size="20" /></span>
         <h3>{{ item.title }}</h3>
@@ -115,216 +120,216 @@ const promises = [
 </template>
 
 <style scoped>
-.home {
-  padding-top: 0;
-}
 .hero {
   position: relative;
-  min-height: clamp(420px, 62vh, 560px);
+  min-height: 560px;
   display: flex;
   align-items: center;
-  padding: clamp(28px, 7vw, 88px);
-  padding-bottom: 110px;
-  border-radius: var(--radius-lg);
-  overflow: hidden;
+  padding: 40px 0 90px;
   color: #fff;
   background:
-    linear-gradient(
-      90deg,
-      rgb(20 33 26 / 72%) 0%,
-      rgb(20 33 26 / 30%) 55%,
-      rgb(20 33 26 / 5%) 100%
-    ),
-    var(--hero-image) center / cover,
-    #2f4a3c;
+    linear-gradient(90deg, rgb(9 29 44 / 87%), rgb(9 29 44 / 25%)),
+    var(--hero-image) center 55% / cover,
+    #142b3b;
 }
 .hero-content {
-  max-width: 620px;
+  padding-top: 30px;
+  padding-bottom: 30px;
 }
 .kicker {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 14px;
-  border: 1px solid rgb(255 255 255 / 45%);
-  border-radius: 999px;
   font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
   text-transform: uppercase;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: #f3bf4f;
+  margin-bottom: 22px;
 }
 .hero h1 {
-  margin: 18px 0 16px;
-  font-size: clamp(48px, 8vw, 96px);
-  line-height: 0.95;
-  letter-spacing: -0.05em;
-  color: #fff;
+  font-size: clamp(38px, 5.2vw, 72px);
+  max-width: 860px;
+  line-height: 1.07;
+  letter-spacing: -0.045em;
+  margin-bottom: 24px;
 }
 .hero h1 em {
-  display: block;
-  font-style: italic;
-  color: var(--accent);
+  font-style: normal;
+  color: #f3bf4f;
 }
 .hero-sub {
-  font-size: 18px;
-  margin: 0;
-  max-width: 440px;
+  max-width: 470px;
+  font-size: 17px;
+  color: #e3edf3;
+  line-height: 1.8;
+  margin-bottom: 28px;
+}
+.hero-link {
+  display: inline-flex;
+  gap: 18px;
+  align-items: center;
+  padding: 14px 22px;
+  background: #f3bf4f;
+  color: #142b3b;
+  font-weight: 750;
+  border-radius: 4px;
+}
+.hero-link:hover {
+  background: #ffd278;
+  text-decoration: none;
 }
 .photo-tag {
   position: absolute;
   right: 24px;
-  top: 22px;
-  margin: 0;
-  display: inline-flex;
-  align-items: center;
+  bottom: 22px;
+  display: flex;
   gap: 6px;
-  padding: 5px 12px;
-  border-radius: 999px;
-  background: rgb(20 33 26 / 55%);
-  font-size: 13px;
+  align-items: center;
+  margin: 0;
+  font-size: 12px;
+  color: #fff;
 }
 .search-bar {
   position: relative;
-  z-index: 1;
   display: grid;
-  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) auto;
-  gap: 8px;
+  grid-template-columns: 1.3fr 1fr auto;
   align-items: center;
-  width: min(1060px, calc(100% - 48px));
-  margin: -48px auto 0;
-  padding: 12px;
+  gap: 18px;
+  width: min(1100px, calc(100% - 48px));
+  margin: -42px auto 0;
+  padding: 20px 24px;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: var(--radius);
+  border-radius: 6px;
   box-shadow: var(--shadow);
 }
 .search-field {
   display: flex;
   align-items: center;
   gap: 14px;
-  padding: 6px 16px;
   color: var(--primary);
 }
 .search-field + .search-field {
   border-left: 1px solid var(--border);
+  padding-left: 24px;
 }
 .search-field > span {
   display: grid;
-  flex: 1;
   min-width: 0;
+  width: 100%;
 }
 .field-label {
-  font-size: 14px;
-  font-weight: 700;
   color: var(--text);
+  font-weight: 750;
+  font-size: 13px;
 }
 .search-field input,
 .search-field select {
   width: 100%;
   border: 0;
-  padding: 2px 0;
   background: transparent;
   color: var(--muted);
-}
-.search-field input:focus,
-.search-field select:focus {
-  outline: none;
-  color: var(--text);
-}
-.search-field:focus-within {
-  border-radius: 8px;
-  box-shadow: 0 0 0 2px var(--primary);
+  padding: 4px 0;
 }
 .search-button {
-  display: inline-flex;
+  display: flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
-  height: 52px;
-  padding: 0 24px;
+  padding: 16px 24px;
   border: 0;
-  border-radius: 8px;
+  border-radius: 4px;
   background: var(--primary);
   color: var(--on-primary);
   font-weight: 700;
 }
-.search-button:hover {
-  background: var(--primary-hover);
-}
 .featured {
-  margin-top: 64px;
+  padding-top: 74px;
+  padding-bottom: 60px;
 }
 .section-head {
   display: flex;
-  flex-wrap: wrap;
   justify-content: space-between;
   align-items: end;
-  gap: 16px;
+  flex-wrap: wrap;
+  gap: 20px;
 }
 .section-head h2 {
-  margin: 0 0 6px;
-  font-size: clamp(32px, 4.5vw, 52px);
-  letter-spacing: -0.05em;
+  font-size: clamp(28px, 3.5vw, 42px);
+  margin-bottom: 12px;
 }
 .section-head p {
-  margin: 0;
-  font-size: 17px;
+  margin-bottom: 10px;
 }
 .see-all {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 10px;
   font-weight: 700;
 }
 .chips {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
-  margin: 26px 0 22px;
+  margin: 26px 0;
 }
 .promises {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 20px;
-  margin-top: 64px;
-  padding: 32px;
-  border-radius: var(--radius-lg);
-  background: var(--soft);
+  gap: 36px;
+  border-top: 1px solid var(--border);
+  padding-top: 36px;
+  padding-bottom: 64px;
+}
+.promises article {
+  display: grid;
+  grid-template-columns: 46px 1fr;
+  column-gap: 16px;
+  align-content: start;
 }
 .promises h3 {
-  margin: 12px 0 4px;
-  font-size: 20px;
+  font-size: 18px;
+  margin: 0 0 8px;
 }
 .promises p {
+  grid-column: 2;
   margin: 0;
+  font-size: 14px;
 }
 .promise-icon {
+  grid-row: 1/3;
+  width: 46px;
+  height: 46px;
   display: grid;
   place-items: center;
-  width: 42px;
-  height: 42px;
-  border-radius: 50%;
-  background: var(--surface);
+  background: var(--soft);
   color: var(--primary);
+  border-radius: 4px;
 }
 @media (max-width: 760px) {
   .hero {
-    padding-bottom: 90px;
+    min-height: 540px;
+    padding-top: 24px;
+  }
+  .hero h1 {
+    font-size: clamp(36px, 7vw, 52px);
   }
   .search-bar {
-    grid-template-columns: minmax(0, 1fr);
-    width: calc(100% - 24px);
+    grid-template-columns: 1fr;
+    margin-top: -38px;
+    gap: 16px;
+    padding: 20px;
   }
   .search-field + .search-field {
+    padding-left: 0;
     border-left: 0;
     border-top: 1px solid var(--border);
     padding-top: 12px;
   }
-  .search-button {
-    justify-content: center;
-  }
   .promises {
-    grid-template-columns: minmax(0, 1fr);
-    padding: 24px;
+    grid-template-columns: 1fr;
+    gap: 26px;
+  }
+  .featured {
+    padding-top: 48px;
   }
 }
 </style>

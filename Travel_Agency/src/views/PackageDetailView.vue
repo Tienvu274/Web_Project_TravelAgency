@@ -142,9 +142,9 @@ const label = (s) =>
   border-radius: var(--radius-lg);
   color: #fff;
   background:
-    linear-gradient(0deg, rgb(20 33 26 / 78%) 0%, rgb(20 33 26 / 10%) 60%),
+    linear-gradient(0deg, rgb(9 29 44 / 78%) 0%, rgb(9 29 44 / 10%) 60%),
     var(--cover, none) center / cover,
-    #2f4a3c;
+    #142b3b;
 }
 .cover h1 {
   margin: 8px 0 12px;
@@ -158,7 +158,7 @@ const label = (s) =>
   gap: 6px;
   margin: 0;
   padding: 5px 12px;
-  border-radius: 999px;
+  border-radius: 4px;
   background: rgb(255 255 255 / 18%);
   font-size: 13px;
   font-weight: 600;

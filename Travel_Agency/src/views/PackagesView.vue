@@ -29,7 +29,8 @@ function change(key, value) {
 
 <template>
   <main class="page-container">
-    <header class="catalogue-head">
+    <header class="catalogue-head page-intro">
+      <p class="eyebrow">Find your next journey</p>
       <h1>Explore travel packages</h1>
       <p class="ui-muted">Travel in small groups, with time to explore at your own pace.</p>
     </header>

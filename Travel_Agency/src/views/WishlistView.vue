@@ -9,7 +9,7 @@ const saved = computed(() => store.activePackages.filter((p) => wishlist.ids.inc
 </script>
 <template>
   <main class="page-container">
-    <h1 class="title">Saved trips</h1>
+    <div class="page-intro"><h1 class="title">Saved trips</h1></div>
     <p class="ui-muted">Trips you have marked with the heart, ready when you are.</p>
     <div class="trip-grid"><PackageCard v-for="pkg in saved" :key="pkg.id" :pkg="pkg" /></div>
     <div v-if="!saved.length" class="empty">
