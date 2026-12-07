@@ -342,4 +342,10 @@ legend {
     flex-wrap: wrap;
   }
 }
+/* small phones: one filter per row, so placeholders like "Any duration" are not cut */
+@media (max-width: 400px) {
+  .filter-panel form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 </style>

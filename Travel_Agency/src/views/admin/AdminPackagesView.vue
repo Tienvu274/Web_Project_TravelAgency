@@ -169,6 +169,8 @@ function restore(row) {
   color: var(--danger);
 }
 .table-wrap {
+  /* relative: keeps the absolute .sr-only header text inside the scroll area on phones */
+  position: relative;
   overflow-x: auto;
 }
 table {
