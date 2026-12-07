@@ -7,7 +7,7 @@
 
     <BaseCard v-else class="confirmation">
       <div class="check" aria-hidden="true">✓</div>
-      <h1>Your trip is booked!</h1>
+      <div class="page-intro"><h1>Your trip is booked!</h1></div>
       <p class="ui-muted">A summary has been saved in “My bookings”.</p>
       <p class="reference">
         <span class="ui-muted">Reference</span> <strong>{{ booking.reference }}</strong>

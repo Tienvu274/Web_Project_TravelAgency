@@ -1,6 +1,6 @@
 <template>
   <main class="page-container">
-    <h1>My profile</h1>
+    <div class="page-intro"><h1>My profile</h1></div>
     <p class="ui-muted">
       Customer since {{ memberSince }} · {{ stats.bookings }} booking{{
         stats.bookings === 1 ? '' : 's'

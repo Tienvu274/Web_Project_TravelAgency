@@ -9,10 +9,12 @@
     </BaseCard>
 
     <template v-else>
-      <h1>
-        {{ booking.reference }} · {{ pkg ? pkg.title : 'Package no longer available' }}
-        <BaseBadge :status="status" class="badge" />
-      </h1>
+      <div class="page-intro">
+        <h1>
+          {{ booking.reference }} · {{ pkg ? pkg.title : 'Package no longer available' }}
+          <BaseBadge :status="status" class="badge" />
+        </h1>
+      </div>
       <p class="ui-muted">
         Booked on {{ formatTimestamp(booking.createdAt) }}
         <template v-if="cancellation.allowed">

@@ -9,7 +9,9 @@
       <RouterLink class="back" :to="{ name: 'package-detail', params: { id: pkg.id } }">
         <AppIcon name="back" :size="16" /> Back to the trip
       </RouterLink>
-      <h1>Book {{ pkg.title }}</h1>
+      <div class="page-intro">
+        <h1>Book {{ pkg.title }}</h1>
+      </div>
       <BookingStepper :steps="stepLabels" :current="step" />
 
       <div class="layout">

@@ -1,6 +1,6 @@
 <template>
   <main class="page-container">
-    <h1>My bookings</h1>
+    <div class="page-intro"><h1>My bookings</h1></div>
     <p class="ui-muted">
       {{ rows.length }} booking{{ rows.length === 1 ? '' : 's' }} · sorted by departure date
     </p>
@@ -141,7 +141,7 @@ export default {
 .tab {
   padding: 7px 14px;
   border: 1px solid var(--border);
-  border-radius: 999px;
+  border-radius: 4px;
   background: var(--surface);
   color: var(--text);
   font-weight: 600;
