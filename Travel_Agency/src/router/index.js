@@ -134,8 +134,17 @@ export function getRedirectPath(value) {
     : '/'
 }
 
+/** Browser tab title: "<page> · Travel Agency", or "Travel Agency" for the home page. */
+export function pageTitle(route) {
+  const title = route?.meta?.title
+  return title && title !== 'Home' ? `${title} · Travel Agency` : 'Travel Agency'
+}
+
 export function createAppRouter(history = createWebHistory(import.meta.env.BASE_URL)) {
   const router = createRouter({ history, routes, scrollBehavior: () => ({ top: 0 }) })
+  router.afterEach((to) => {
+    if (typeof document !== 'undefined') document.title = pageTitle(to)
+  })
   router.beforeEach((to) => {
     const auth = useAuthStore()
     if (to.meta.guestOnly && auth.isAuthenticated) return { name: 'home' }
