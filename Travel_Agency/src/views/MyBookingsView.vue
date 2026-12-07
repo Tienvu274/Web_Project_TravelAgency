@@ -7,7 +7,7 @@
 
     <BaseCard v-if="!rows.length">
       <p>You have no bookings yet.</p>
-      <RouterLink :to="{ name: 'packages' }">Browse our packages</RouterLink>
+      <RouterLink class="browse" :to="{ name: 'packages' }">Browse our trips</RouterLink>
     </BaseCard>
 
     <template v-else>
@@ -199,6 +199,19 @@ th {
 }
 .empty {
   margin: 0;
+}
+/* a real button, not a link told apart by its colour only (WCAG 1.4.1) */
+.browse {
+  display: inline-flex;
+  padding: 11px 20px;
+  border-radius: var(--radius);
+  background: var(--primary);
+  color: var(--on-primary);
+  font-weight: 600;
+}
+.browse:hover {
+  background: var(--primary-hover);
+  text-decoration: none;
 }
 .sr-only {
   position: absolute;
