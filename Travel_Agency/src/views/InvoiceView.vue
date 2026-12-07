@@ -16,7 +16,7 @@
       <article class="invoice" aria-labelledby="invoice-title">
         <header class="head">
           <div>
-            <p class="brand">travel agency<span>.</span></p>
+            <p class="brand">TRAVEL<span>AGENCY</span></p>
             <p class="muted">12 rue de la Paix, 75002 Paris · contact@travelagency.demo</p>
           </div>
           <div class="meta">
@@ -193,16 +193,17 @@ export default {
   gap: 6px;
   font-weight: 600;
 }
+/* same wordmark as the site header */
 .brand {
   margin: 0;
-  font-family: var(--serif);
-  font-size: 26px;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  color: var(--primary);
+  font-size: 24px;
+  font-weight: 850;
+  letter-spacing: -0.06em;
+  color: var(--text);
 }
 .brand span {
-  color: var(--accent-ink);
+  margin-left: 3px;
+  color: var(--primary);
 }
 .meta {
   text-align: right;
