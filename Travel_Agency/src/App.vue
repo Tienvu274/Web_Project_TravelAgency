@@ -56,7 +56,7 @@ async function logout() {
         </button>
         <template v-if="auth.isAuthenticated">
           <RouterLink to="/my-bookings" class="outline-link"
-            ><AppIcon name="ticket" /> My trips</RouterLink
+            ><AppIcon name="ticket" /> <span class="action-label">My trips</span></RouterLink
           >
           <button
             type="button"
@@ -261,11 +261,51 @@ async function logout() {
   .header-actions .nav-link {
     font-size: 12px;
   }
-  .main-nav {
-    gap: 16px;
-  }
   .footer-inner {
     grid-template-columns: 1fr;
+  }
+  /* phones: two header rows (brand + actions, then the menu) instead of three or four */
+  .site-header {
+    padding-top: 14px;
+    padding-bottom: 10px;
+  }
+  .main-nav {
+    gap: 16px;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: auto;
+    scrollbar-width: none;
+    white-space: nowrap;
+  }
+  .main-nav::-webkit-scrollbar {
+    display: none;
+  }
+  .icon-button {
+    width: 36px;
+    height: 36px;
+  }
+  .outline-link {
+    padding: 8px 10px;
+  }
+  /* "My trips" becomes an icon button; its words stay for screen readers */
+  .action-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}
+@media (max-width: 400px) {
+  /* the brand link keeps its accessible name "Travel Agency, home" */
+  .brand-name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
   }
 }
 </style>
