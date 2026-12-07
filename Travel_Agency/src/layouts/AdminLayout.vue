@@ -1,14 +1,18 @@
 <script setup>
 import { useRoute } from 'vue-router'
+import AppIcon from '../components/AppIcon.vue'
 
 const route = useRoute()
-// Sections are matched by path prefix so that sub-pages (e.g. /admin/packages/:id/edit)
-// keep their section highlighted.
 const links = [
-  { to: { name: 'admin' }, label: 'Dashboard', prefix: null },
-  { to: { name: 'admin-packages' }, label: 'Packages', prefix: '/admin/packages' },
-  { to: { name: 'admin-bookings' }, label: 'Bookings', prefix: '/admin/bookings' },
-  { to: { name: 'admin-users' }, label: 'Users', prefix: '/admin/users' },
+  { to: { name: 'admin' }, label: 'Dashboard', icon: 'sliders', prefix: null },
+  {
+    to: { name: 'admin-packages' },
+    label: 'Packages',
+    icon: 'mountain',
+    prefix: '/admin/packages',
+  },
+  { to: { name: 'admin-bookings' }, label: 'Bookings', icon: 'ticket', prefix: '/admin/bookings' },
+  { to: { name: 'admin-users' }, label: 'Users', icon: 'users', prefix: '/admin/users' },
 ]
 const isActive = (link) =>
   link.prefix
@@ -19,7 +23,7 @@ const isActive = (link) =>
 <template>
   <div class="admin-layout page-container">
     <aside class="sidebar">
-      <p class="sidebar-title">Admin portal</p>
+      <p class="sidebar-title">Agency workspace</p>
       <nav aria-label="Admin navigation">
         <RouterLink
           v-for="link in links"
@@ -28,7 +32,7 @@ const isActive = (link) =>
           :class="{ 'is-active': isActive(link) }"
           :aria-current="isActive(link) ? 'page' : undefined"
         >
-          {{ link.label }}
+          <AppIcon :name="link.icon" :size="18" /> {{ link.label }}
         </RouterLink>
       </nav>
     </aside>
@@ -41,44 +45,49 @@ const isActive = (link) =>
 <style scoped>
 .admin-layout {
   display: grid;
-  grid-template-columns: 220px minmax(0, 1fr);
-  gap: 24px;
+  grid-template-columns: 210px minmax(0, 1fr);
+  gap: 32px;
   align-items: start;
 }
 .sidebar {
+  min-width: 0;
   position: sticky;
-  top: 16px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
-  padding: 16px 12px;
+  top: 20px;
+  background: #142b3b;
+  border-radius: 6px;
+  padding: 26px 12px;
+  color: #fff;
 }
 .sidebar-title {
-  margin: 0 8px 10px;
-  font-size: 12px;
+  margin: 0 12px 24px;
+  color: #f3bf4f;
+  font-size: 11px;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--muted);
+  letter-spacing: 0.12em;
 }
 nav {
   display: grid;
-  gap: 4px;
+  gap: 8px;
 }
 nav a {
-  padding: 8px 10px;
-  border-radius: 8px;
-  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 12px;
+  border-left: 3px solid transparent;
+  color: #d2dfeb;
+  font-size: 14px;
   font-weight: 600;
 }
 nav a:hover {
+  background: #213f54;
   text-decoration: none;
-  background: var(--bg);
 }
 nav a.is-active {
-  background: var(--primary);
-  color: var(--on-primary);
+  color: #fff;
+  background: #25475e;
+  border-color: #f3bf4f;
 }
 .admin-content {
   min-width: 0;
@@ -86,11 +95,12 @@ nav a.is-active {
 @media (max-width: 760px) {
   .admin-layout {
     grid-template-columns: minmax(0, 1fr);
-    gap: 16px;
+    gap: 24px;
   }
   .sidebar {
+    min-width: 0;
     position: static;
-    padding: 8px;
+    padding: 10px;
   }
   .sidebar-title {
     display: none;
@@ -98,9 +108,14 @@ nav a.is-active {
   nav {
     display: flex;
     overflow-x: auto;
+    gap: 4px;
   }
   nav a {
     white-space: nowrap;
+    padding: 10px;
+    border-left: 0;
+    border-bottom: 3px solid transparent;
+    gap: 6px;
   }
 }
 </style>

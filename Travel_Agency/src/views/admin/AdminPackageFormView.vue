@@ -50,7 +50,7 @@ function save(form) {
 
 <template>
   <section>
-    <h1>{{ isEdit ? 'Edit package' : 'New package' }}</h1>
+    <h1 class="admin-title">{{ isEdit ? 'Edit package' : 'New package' }}</h1>
     <BaseCard v-if="isEdit && !existing">
       <p>
         Package <code>{{ id }}</code> was not found.

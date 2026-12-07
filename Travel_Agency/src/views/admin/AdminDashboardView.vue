@@ -86,7 +86,7 @@ async function resetData() {
 <template>
   <section>
     <div class="heading">
-      <h1>Dashboard</h1>
+      <h1 class="admin-title">Dashboard</h1>
       <div class="ui-actions">
         <BaseButton :disabled="!bookings.bookings.length" @click="exportCsv">
           Export bookings (CSV)

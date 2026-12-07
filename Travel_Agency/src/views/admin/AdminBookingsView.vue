@@ -82,7 +82,7 @@ function resetFilters() {
 
 <template>
   <section>
-    <h1>Bookings</h1>
+    <h1 class="admin-title">Bookings</h1>
     <BaseCard>
       <div class="toolbar">
         <BaseInput

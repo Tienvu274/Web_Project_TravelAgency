@@ -103,7 +103,7 @@ function resetFilters() {
 
 <template>
   <section>
-    <h1>Users</h1>
+    <h1 class="admin-title">Users</h1>
     <BaseCard>
       <div class="toolbar">
         <BaseInput

@@ -79,7 +79,7 @@ function restore(row) {
 <template>
   <section>
     <div class="heading">
-      <h1>Packages</h1>
+      <h1 class="admin-title">Packages</h1>
       <BaseButton variant="primary" @click="router.push({ name: 'admin-package-new' })">
         + New package
       </BaseButton>
