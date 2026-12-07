@@ -4,332 +4,409 @@ import { useRouter } from 'vue-router'
 import { usePackageStore } from '../stores/packages.js'
 import AppIcon from '../components/AppIcon.vue'
 import PackageCard from '../components/PackageCard.vue'
-import { HERO_PHOTO, unsplashUrl } from '../utils/packageImages.js'
+import { HERO_PHOTO, unsplashUrl, packageImage } from '../utils/packageImages.js'
 
 const router = useRouter()
 const packages = usePackageStore()
 const q = ref('')
 const category = ref('')
-
-const featured = computed(() => packages.activePackages.filter((p) => p.featured))
+const maxPrice = ref('')
+const maxDays = ref('')
+const featured = computed(() => packages.activePackages.filter((pkg) => pkg.featured))
 const categories = computed(() =>
-  [...new Set(packages.activePackages.map((p) => p.category))].filter(Boolean).sort(),
+  [...new Set(packages.activePackages.map((pkg) => pkg.category))].filter(Boolean).sort(),
 )
-const heroStyle = { '--hero-image': `url(${unsplashUrl(HERO_PHOTO.id, 2000)})` }
-const label = (s) => s.charAt(0).toUpperCase() + s.slice(1)
+const destinations = computed(() =>
+  [...new Set(packages.activePackages.map((pkg) => pkg.destination))]
+    .map((name) => {
+      const trips = packages.activePackages.filter((pkg) => pkg.destination === name)
+      return {
+        name,
+        count: trips.length,
+        image: packageImage(trips[0], 500),
+        country: trips[0].country,
+      }
+    })
+    .slice(0, 6),
+)
+const heroStyle = { '--hero-image': `url(${unsplashUrl(HERO_PHOTO.id, 1800)})` }
+const label = (value) => value.charAt(0).toUpperCase() + value.slice(1)
 
 function search() {
   const query = {}
   if (q.value.trim()) query.q = q.value.trim()
   if (category.value) query.category = category.value
+  if (maxPrice.value) query.maxPrice = String(maxPrice.value)
+  if (maxDays.value) query.maxDays = String(maxDays.value)
   router.push({ name: 'packages', query })
 }
-
-const promises = [
-  {
-    icon: 'users',
-    title: 'Small groups',
-    text: 'Trips designed for a few travellers, never a crowd.',
-  },
-  {
-    icon: 'calendar',
-    title: 'Flexible plans',
-    text: 'Full refund when you cancel more than 30 days ahead.',
-  },
-  {
-    icon: 'shield',
-    title: 'Booked in minutes',
-    text: 'Pick a date, add options and pay in four simple steps.',
-  },
-]
 </script>
 
 <template>
-  <main class="home">
-    <section class="hero" :style="heroStyle">
-      <div class="hero-content page-container">
-        <p class="kicker">Go somewhere that stays with you</p>
-        <h1>A world to explore.<br /><em>A journey of your own.</em></h1>
-        <p class="hero-sub">
-          From quiet mountain trails to cities full of life. Find a small-group trip that feels like
-          you.
-        </p>
-        <RouterLink to="/packages" class="hero-link"
-          >Explore destinations <AppIcon name="arrow"
-        /></RouterLink>
-      </div>
-      <p class="photo-tag"><AppIcon name="pin" :size="14" /> {{ HERO_PHOTO.caption }}</p>
+  <main>
+    <section class="search-hero" :style="heroStyle">
+      <p class="hero-eyebrow">Small groups. More to discover.</p>
+      <h1>Your next journey starts here</h1>
+      <p>Find a place you love, then make the trip your own.</p>
     </section>
 
-    <form class="search-bar" role="search" @submit.prevent="search">
-      <label class="search-field">
-        <AppIcon name="pin" :size="20" />
-        <span>
-          <span class="field-label">Destination</span>
-          <input v-model="q" type="search" placeholder="Where to?" />
-        </span>
-      </label>
-      <label class="search-field">
-        <AppIcon name="mountain" :size="20" />
-        <span>
-          <span class="field-label">Travel style</span>
-          <select v-model="category">
-            <option value="">All styles</option>
-            <option v-for="c in categories" :key="c" :value="c">{{ label(c) }}</option>
-          </select>
-        </span>
-      </label>
-      <button type="submit" class="search-button"><AppIcon name="search" /> Find trips</button>
+    <form class="journey-search" role="search" @submit.prevent="search">
+      <div class="travel-tabs" role="group" aria-label="Travel style">
+        <button type="button" :aria-pressed="!category" @click="category = ''">
+          <AppIcon name="compass" /> All trips
+        </button>
+        <button
+          v-for="style in categories"
+          :key="style"
+          type="button"
+          :aria-pressed="category === style"
+          @click="category = style"
+        >
+          {{ label(style) }}
+        </button>
+      </div>
+      <label class="destination-search"
+        ><AppIcon name="search" :size="24" /><span
+          ><span class="field-label">Where would you like to go?</span
+          ><input v-model="q" type="search" placeholder="Destination, country or trip name" /></span
+      ></label>
+      <div class="search-options">
+        <label
+          ><AppIcon name="ticket" /><span
+            ><span class="field-label">Your budget per adult</span
+            ><input v-model="maxPrice" type="number" min="0" placeholder="Any budget (€)" /></span
+        ></label>
+        <label
+          ><AppIcon name="clock" /><span
+            ><span class="field-label">Time to explore</span
+            ><select v-model="maxDays">
+              <option value="">Any duration</option>
+              <option value="4">Up to 4 days</option>
+              <option value="7">Up to 7 days</option>
+              <option value="10">Up to 10 days</option>
+            </select></span
+          ></label
+        >
+      </div>
+      <button class="find-button" type="submit">Find my next trip <AppIcon name="arrow" /></button>
     </form>
 
-    <section class="featured page-container">
+    <section class="page-container destinations">
       <div class="section-head">
         <div>
-          <p class="eyebrow">Places worth discovering</p>
-          <h2>Where will you go next?</h2>
-          <p class="ui-muted">Our favourite trips of the season, hand-picked by the team.</p>
+          <p class="eyebrow">Somewhere new awaits</p>
+          <h2>Explore by destination</h2>
         </div>
-        <RouterLink to="/packages" class="see-all"
-          >See all trips <AppIcon name="arrow"
-        /></RouterLink>
+        <RouterLink to="/packages">All destinations <AppIcon name="arrow" :size="16" /></RouterLink>
       </div>
-      <nav class="chips" aria-label="Travel styles">
-        <RouterLink :to="{ name: 'packages' }" class="chip is-active">All trips</RouterLink>
+      <div class="destination-grid">
         <RouterLink
-          v-for="c in categories"
-          :key="c"
-          :to="{ name: 'packages', query: { category: c } }"
-          class="chip"
-          >{{ label(c) }}</RouterLink
+          v-for="destination in destinations"
+          :key="destination.name"
+          :to="{ name: 'packages', query: { q: destination.name } }"
+          class="destination-card"
         >
-      </nav>
-      <div class="trip-grid">
-        <PackageCard v-for="pkg in featured" :key="pkg.id" :pkg="pkg" />
+          <img
+            v-if="destination.image"
+            :src="destination.image"
+            :alt="`${destination.name}, ${destination.country}`"
+            loading="lazy"
+          />
+          <h3>{{ destination.name }}</h3>
+          <p>
+            {{ destination.country }}
+            <span>· {{ destination.count }} {{ destination.count === 1 ? 'trip' : 'trips' }}</span>
+          </p>
+        </RouterLink>
       </div>
-      <p v-if="!featured.length" class="ui-muted">No featured trips currently.</p>
     </section>
 
-    <section class="promises page-container" aria-label="Why travel with us">
-      <article v-for="item in promises" :key="item.title">
-        <span class="promise-icon"><AppIcon :name="item.icon" :size="20" /></span>
-        <h3>{{ item.title }}</h3>
-        <p class="ui-muted">{{ item.text }}</p>
+    <section class="page-container featured">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">A few favourites</p>
+          <h2>Journeys to look forward to</h2>
+        </div>
+        <RouterLink to="/packages">View all trips <AppIcon name="arrow" :size="16" /></RouterLink>
+      </div>
+      <div class="trip-grid"><PackageCard v-for="pkg in featured" :key="pkg.id" :pkg="pkg" /></div>
+      <p v-if="!featured.length" class="ui-muted">
+        No featured trips currently. <RouterLink to="/packages">Explore the catalogue</RouterLink>
+      </p>
+    </section>
+    <section class="page-container travel-benefits" aria-label="Why travel with us">
+      <article>
+        <AppIcon name="users" :size="26" />
+        <div>
+          <h3>Room to explore</h3>
+          <p>Small-group journeys with time for your own discoveries.</p>
+        </div>
+      </article>
+      <article>
+        <AppIcon name="calendar" :size="26" />
+        <div>
+          <h3>Plan with confidence</h3>
+          <p>See available dates, remaining seats and cancellation terms.</p>
+        </div>
+      </article>
+      <article>
+        <AppIcon name="ticket" :size="26" />
+        <div>
+          <h3>Everything in one place</h3>
+          <p>Save favourite trips and manage your bookings from your account.</p>
+        </div>
       </article>
     </section>
   </main>
 </template>
 
 <style scoped>
-.hero {
-  position: relative;
-  min-height: 560px;
-  display: flex;
-  align-items: center;
-  padding: 40px 0 90px;
+.search-hero {
+  min-height: 310px;
+  padding: 38px 20px 116px;
+  text-align: center;
   color: #fff;
   background:
-    linear-gradient(90deg, rgb(9 29 44 / 87%), rgb(9 29 44 / 25%)),
-    var(--hero-image) center 55% / cover,
+    linear-gradient(90deg, #102d43d9, #102d4390),
+    var(--hero-image) center 46% / cover,
     #142b3b;
 }
-.hero-content {
-  padding-top: 30px;
-  padding-bottom: 30px;
-}
-.kicker {
+.hero-eyebrow {
+  color: #f3bf4f;
   font-size: 12px;
-  text-transform: uppercase;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  color: #f3bf4f;
-  margin-bottom: 22px;
-}
-.hero h1 {
-  font-size: clamp(38px, 5.2vw, 72px);
-  max-width: 860px;
-  line-height: 1.07;
-  letter-spacing: -0.045em;
-  margin-bottom: 24px;
-}
-.hero h1 em {
-  font-style: normal;
-  color: #f3bf4f;
-}
-.hero-sub {
-  max-width: 470px;
-  font-size: 17px;
-  color: #e3edf3;
-  line-height: 1.8;
-  margin-bottom: 28px;
-}
-.hero-link {
-  display: inline-flex;
-  gap: 18px;
-  align-items: center;
-  padding: 14px 22px;
-  background: #f3bf4f;
-  color: #142b3b;
   font-weight: 750;
-  border-radius: 4px;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  margin-bottom: 12px;
 }
-.hero-link:hover {
-  background: #ffd278;
-  text-decoration: none;
+.search-hero h1 {
+  font-size: clamp(28px, 3vw, 42px);
+  margin-bottom: 12px;
 }
-.photo-tag {
-  position: absolute;
-  right: 24px;
-  bottom: 22px;
-  display: flex;
-  gap: 6px;
-  align-items: center;
+.search-hero > p:last-child {
+  color: #e4edf4;
   margin: 0;
-  font-size: 12px;
-  color: #fff;
 }
-.search-bar {
+.journey-search {
   position: relative;
-  display: grid;
-  grid-template-columns: 1.3fr 1fr auto;
-  align-items: center;
-  gap: 18px;
-  width: min(1100px, calc(100% - 48px));
-  margin: -42px auto 0;
-  padding: 20px 24px;
-  background: var(--surface);
+  width: min(940px, calc(100% - 32px));
+  margin: -94px auto 0;
+  padding: 0 32px 32px;
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-top: 4px solid #f3bf4f;
+  border-radius: 12px;
+  background: var(--surface);
   box-shadow: var(--shadow);
 }
-.search-field {
+.travel-tabs {
   display: flex;
-  align-items: center;
-  gap: 14px;
-  color: var(--primary);
+  justify-content: center;
+  gap: 4px;
+  overflow-x: auto;
+  margin: 0 0 24px;
+  border-bottom: 1px solid var(--border);
 }
-.search-field + .search-field {
-  border-left: 1px solid var(--border);
-  padding-left: 24px;
-}
-.search-field > span {
-  display: grid;
-  min-width: 0;
-  width: 100%;
-}
-.field-label {
-  color: var(--text);
-  font-weight: 750;
-  font-size: 13px;
-}
-.search-field input,
-.search-field select {
-  width: 100%;
-  border: 0;
-  background: transparent;
-  color: var(--muted);
-  padding: 4px 0;
-}
-.search-button {
+.travel-tabs button {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 16px 24px;
+  flex-shrink: 0;
+  padding: 18px 20px;
   border: 0;
-  border-radius: 4px;
+  border-bottom: 3px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  font-weight: 650;
+}
+.travel-tabs button[aria-pressed='true'] {
+  color: var(--primary);
+  border-bottom-color: var(--primary);
+}
+.destination-search,
+.search-options label {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 18px;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  color: var(--primary);
+}
+.destination-search > span,
+.search-options label > span {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+}
+.field-label {
+  color: var(--muted);
+  font-size: 12px;
+}
+.journey-search input,
+.journey-search select {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  padding: 3px 0;
+  color: var(--text);
+  background: transparent;
+  font-size: 16px;
+}
+.search-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-top: 14px;
+}
+.find-button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 20px;
+  width: min(400px, 100%);
+  margin: 24px auto -56px;
+  padding: 17px 24px;
+  border: 0;
+  border-radius: 6px;
   background: var(--primary);
   color: var(--on-primary);
-  font-weight: 700;
+  font-size: 17px;
+  font-weight: 750;
+  box-shadow: var(--shadow);
 }
-.featured {
-  padding-top: 74px;
-  padding-bottom: 60px;
+.find-button:hover {
+  background: var(--primary-hover);
+}
+.destinations {
+  padding-top: 72px;
 }
 .section-head {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: end;
-  flex-wrap: wrap;
-  gap: 20px;
+  gap: 16px;
+  margin-bottom: 24px;
 }
 .section-head h2 {
-  font-size: clamp(28px, 3.5vw, 42px);
-  margin-bottom: 12px;
+  margin: 0;
+  font-size: 28px;
 }
-.section-head p {
-  margin-bottom: 10px;
+.section-head .eyebrow {
+  margin-bottom: 8px;
 }
-.see-all {
+.section-head > a {
   display: flex;
   align-items: center;
-  gap: 10px;
-  font-weight: 700;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 650;
 }
-.chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin: 26px 0;
+.destination-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 20px;
 }
-.promises {
+.destination-card {
+  min-width: 0;
+  color: var(--text);
+  text-align: center;
+}
+.destination-card img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 10px;
+  transition: transform 0.2s;
+}
+.destination-card:hover img {
+  transform: translateY(-3px);
+}
+.destination-card h3 {
+  font-size: 16px;
+  margin: 14px 0 4px;
+}
+.destination-card p {
+  color: var(--muted);
+  font-size: 12px;
+  margin: 0;
+}
+.destination-card span {
+  white-space: nowrap;
+}
+.featured {
+  padding-top: 20px;
+}
+.travel-benefits {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 36px;
+  gap: 32px;
+  padding-bottom: 60px;
+}
+.travel-benefits article {
+  display: flex;
+  gap: 16px;
+  padding-top: 24px;
   border-top: 1px solid var(--border);
-  padding-top: 36px;
-  padding-bottom: 64px;
+  color: var(--primary);
 }
-.promises article {
-  display: grid;
-  grid-template-columns: 46px 1fr;
-  column-gap: 16px;
-  align-content: start;
+.travel-benefits h3 {
+  font-size: 16px;
+  color: var(--text);
 }
-.promises h3 {
-  font-size: 18px;
-  margin: 0 0 8px;
-}
-.promises p {
-  grid-column: 2;
+.travel-benefits p {
   margin: 0;
   font-size: 14px;
+  color: var(--muted);
 }
-.promise-icon {
-  grid-row: 1/3;
-  width: 46px;
-  height: 46px;
-  display: grid;
-  place-items: center;
-  background: var(--soft);
-  color: var(--primary);
-  border-radius: 4px;
+@media (max-width: 900px) {
+  .destination-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .travel-tabs button {
+    padding: 16px 14px;
+  }
 }
-@media (max-width: 760px) {
-  .hero {
-    min-height: 540px;
-    padding-top: 24px;
+@media (max-width: 600px) {
+  .search-hero {
+    min-height: 290px;
   }
-  .hero h1 {
-    font-size: clamp(36px, 7vw, 52px);
+  .journey-search {
+    padding: 0 18px 28px;
   }
-  .search-bar {
+  .travel-tabs {
+    justify-content: start;
+    margin-bottom: 18px;
+  }
+  .search-options {
     grid-template-columns: 1fr;
-    margin-top: -38px;
-    gap: 16px;
-    padding: 20px;
   }
-  .search-field + .search-field {
-    padding-left: 0;
-    border-left: 0;
-    border-top: 1px solid var(--border);
-    padding-top: 12px;
+  .destination-search,
+  .search-options label {
+    padding: 12px;
   }
-  .promises {
+  .find-button {
+    margin-bottom: -52px;
+  }
+  .destinations {
+    padding-top: 62px;
+  }
+  .destination-grid {
+    gap: 16px 12px;
+  }
+  .destination-card h3 {
+    font-size: 14px;
+  }
+  .destination-card p span {
+    display: block;
+  }
+  .section-head h2 {
+    font-size: 24px;
+  }
+  .travel-benefits {
     grid-template-columns: 1fr;
-    gap: 26px;
-  }
-  .featured {
-    padding-top: 48px;
+    gap: 0;
   }
 }
 </style>
